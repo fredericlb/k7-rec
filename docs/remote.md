@@ -78,9 +78,15 @@ with 409, pause and resume, an event stream at 10 events a second, and a stop th
 opened its page on the K7. A restart of the app kept the switch, the port, the certificate and the paired phone.
 The stop's id comes back from the stop itself: the Takes tab clears the app's "stopped take" as soon as it has opened it.
 
+The Android client against that same app: paired by address from an emulator (the simulator's listener on the Mac), a
+song chosen from the K7's list, a take started (the K7's banner names the phone), the clock, level and live bars
+moving on the phone, pause, resume and stop, and "Saved on the K7" after it. The pinned trust manager and the
+pairing proof ran for real; a wrong fingerprint's refusal is covered by `docs/push.md`'s tests of the same code.
+
 ## Only a device can verify
 
 - The Local Network prompt on an iPhone, Bonjour across a real router, and the Keychain of a real phone with the screen
   locked (the simulator's was used).
-- Mac Catalyst, and an Android client that pins the fingerprint (the script did not pin).
+- Mac Catalyst, and a real phone and K7 on one Wi-Fi (Bonjour discovery was not tried: the emulator and the simulator
+  share no multicast).
 - A take that goes on with the K7's screen locked, and a call that interrupts it, with the phone watching.

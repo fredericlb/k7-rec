@@ -78,6 +78,19 @@ It does not record, edit or import, and it has no account, no cloud and no serve
 - **Controls are 48 dp at least**, the size Android asks of a target, and a control with no text has a
   description for the screen reader.
 
+## Driving a K7's recording
+
+- **Android records nothing and can start a take on a K7** (`docs/remote.md`). The `remote` module is plain Kotlin on the
+  JVM (the state, the event reader, the client over a transport, the pinned HTTPS transport), tested with a K7 in memory;
+  the app adds Bonjour discovery (`_k7remote._tcp`), the paired K7s in `SharedPreferences` and the Remote screen.
+- **A K7 is trusted by its certificate's fingerprint alone**, taken on the pairing connection, checked by a trust
+  manager on every later one, with the host name ignored. A pairing whose connections showed two certificates is refused.
+- **The Remote screen shows what the K7 sends**: the clock, the input level, the last seconds as bars, why a take
+  rests, the K7's own words when it refuses (a microphone not allowed). The link is a stream read until it fails,
+  then reopened every two seconds; a stream that is silent for 40 seconds is taken for dead, since the K7 sends a
+  comment every 15. A 401 means the K7 forgot this phone, and asks to pair again.
+- **Leaving the screen ends the link, never the take**: the take is the K7's.
+
 ## Finding a song
 
 - **The song list is searchable once it holds more than six songs**: every word typed must be in the title, the

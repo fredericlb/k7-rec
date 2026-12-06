@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import rocks.k7.rec.android.ui.K7Theme
 import rocks.k7.rec.android.ui.ReceiveScreen
+import rocks.k7.rec.android.ui.RemoteScreen
 import rocks.k7.rec.android.ui.SongScreen
 import rocks.k7.rec.android.ui.TakeScreen
 import rocks.k7.rec.android.ui.TakesScreen
@@ -22,12 +23,14 @@ import rocks.k7.rec.android.ui.SongsScreen
 class MainActivity : ComponentActivity() {
     private lateinit var model: LibraryModel
     private lateinit var receiver: Receiver
+    private lateinit var remote: RemoteModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         model = LibraryModel(applicationContext)
         receiver = Receiver(applicationContext, model)
+        remote = RemoteModel(applicationContext)
         DebugSeed.run(model)
         setContent {
             K7Theme {
@@ -40,13 +43,14 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = at != "songs") { at = if (take != null) from else if (at.startsWith("takes:")) "song:${at.removePrefix("takes:")}" else "songs" }
                 when {
                     at == "receive" -> ReceiveScreen(receiver) { at = "songs" }
+                    at == "remote" -> RemoteScreen(remote) { at = "songs" }
                     take != null -> TakeScreen(model, take) { at = from }
                     at.startsWith("takes") -> {
                         val only = at.removePrefix("takes").removePrefix(":").ifEmpty { null }
                         TakesScreen(model, only, onOpen = { from = at; at = "take:${it.id}" }) { at = if (only != null) "song:$only" else "songs" }
                     }
                     song != null -> SongScreen(model, song, onTakes = { at = "takes:${song.id}" }) { at = "songs" }
-                    else -> SongsScreen(model.songs, onTakes = { at = "takes" }, onReceive = { at = "receive" }) { at = "song:${it.id}" }
+                    else -> SongsScreen(model.songs, onTakes = { at = "takes" }, onRemote = { at = "remote" }, onReceive = { at = "receive" }) { at = "song:${it.id}" }
                 }
             }
         }

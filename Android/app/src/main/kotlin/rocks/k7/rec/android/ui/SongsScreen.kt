@@ -32,11 +32,12 @@ import androidx.compose.ui.unit.dp
 import rocks.k7.rec.store.Song
 
 @Composable
-fun SongsScreen(songs: List<Song>, onTakes: () -> Unit, onReceive: () -> Unit, onOpen: (Song) -> Unit) {
+fun SongsScreen(songs: List<Song>, onTakes: () -> Unit, onRemote: () -> Unit, onReceive: () -> Unit, onOpen: (Song) -> Unit) {
     Column(Modifier.fillMaxSize().background(K7.ground).safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Songs", color = K7.text, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
             Text("Takes", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onTakes).defaultMinSize(minHeight = 48.dp).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 8.dp))
+            Text("Remote", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onRemote).defaultMinSize(minHeight = 48.dp).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 8.dp))
             Text("Receive", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onReceive).defaultMinSize(minHeight = 48.dp).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 8.dp))
         }
         var query by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }

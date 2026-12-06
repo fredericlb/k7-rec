@@ -18,4 +18,6 @@ object K7 {
     val accentSoft = Color(0xFFFFD9B0)
     val highlight = Color(0xFF7FD4FF)
     val danger = Color(0xFFD0343A)
+    /// Recording, and nothing else (the tokens' `record`).
+    val record = Color(0xFFFF5A52)
 }

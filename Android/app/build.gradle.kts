@@ -43,6 +43,7 @@ android.sourceSets.getByName("main").assets.srcDir(files(sharedAssets).builtBy(c
 dependencies {
     implementation(project(":store"))
     implementation(project(":sync"))
+    implementation(project(":remote"))
     implementation(project(":text"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
