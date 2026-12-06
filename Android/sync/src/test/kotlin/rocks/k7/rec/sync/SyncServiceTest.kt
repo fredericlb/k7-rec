@@ -27,7 +27,8 @@ class SyncServiceTest {
     private val fingerprint = ByteArray(32) { it.toByte() }
     private val pairing = Pairing(fingerprint, MemoryTokenStore())
     private var changes = 0
-    private val service = SyncService(mirror, files, pairing) { changes++ }
+    private val progress = mutableListOf<Triple<String, Long, Long>>()
+    private val service = SyncService(mirror, files, pairing, { changes++ }) { p, held, total -> synchronized(progress) { progress += Triple(p, held, total) } }
     private val server = HttpServer(ServerSocket(0, 10, InetAddress.getLoopbackAddress()), service::handle).also { it.start() }
     private var token: String? = null
 
@@ -98,6 +99,16 @@ class SyncServiceTest {
         val listed = (call("GET", "/manifest").json()["files"] as Map<*, *>)["Songs/a/chords.txt"] as Map<*, *>
         assertEquals(sha256Hex(data), listed["hash"])
         assertEquals(data.size.toLong(), (listed["size"] as Number).toLong())
+    }
+
+    @Test fun aLargeFileReportsItsProgressUpToTheWholeSize() {
+        pair()
+        val data = ByteArray(1_000_000) { (it % 251).toByte() }
+        assertEquals(204, put("Takes/big.m4a", data).status)
+        val seen = synchronized(progress) { progress.toList() }
+        assertTrue(seen.size >= 3, "a megabyte is reported in steps, not once")
+        assertEquals(Triple("Takes/big.m4a", 1_000_000L, 1_000_000L), seen.last())
+        assertTrue(seen.map { it.second }.zipWithNext().all { (a, b) -> a < b })
     }
 
     @Test fun namesWithSpacesAndAccentsAreDecoded() {

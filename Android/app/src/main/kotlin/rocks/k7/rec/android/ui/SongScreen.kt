@@ -3,6 +3,7 @@ package rocks.k7.rec.android.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,14 +39,14 @@ import rocks.k7.rec.text.SongText
 
 private const val LEAD_SECONDS = 1.0
 
-private enum class SongTab(val label: String) { Chords("Chords"), Lyrics("Lyrics"), Sheets("Sheets"), Tab("Tab") }
+private enum class SongTab(val label: String) { Chords("Chords"), Lyrics("Lyrics"), Sheets("Sheets"), Tab("Tab"), Info("Info") }
 
 @Composable
 fun SongScreen(model: LibraryModel, song: Song, onTakes: () -> Unit, onBack: () -> Unit) {
     val texts = remember(song.id) { model.texts(song.id) }
     var semitones by remember(song.id) { mutableIntStateOf(model.prefs.transpose(song.id)) }
     val sheets = remember(song.id) { model.sheets(song.id) }
-    val has = mapOf(SongTab.Chords to texts.hasChords, SongTab.Lyrics to texts.hasLyrics, SongTab.Sheets to sheets.isNotEmpty(), SongTab.Tab to texts.hasTabs)
+    val has = mapOf(SongTab.Chords to texts.hasChords, SongTab.Lyrics to texts.hasLyrics, SongTab.Sheets to sheets.isNotEmpty(), SongTab.Tab to texts.hasTabs, SongTab.Info to true)
     // Tabs with content first, each group in its own order; the song opens on the first.
     val ordered = SongTab.entries.sortedBy { if (has[it] == true) 0 else 1 }
     val audio = remember(song.id) { model.audioFor(song, model.prefs.transpose(song.id)) }
@@ -107,6 +108,8 @@ fun SongScreen(model: LibraryModel, song: Song, onTakes: () -> Unit, onBack: () 
                 } else Empty("No chords for this song.")
                 SongTab.Lyrics -> if (texts.hasLyrics) LyricsView(texts.lyrics, active, seekToLine) else Empty("No lyrics for this song.")
                 SongTab.Sheets -> if (sheets.isNotEmpty()) SheetsView(sheets) { model.songFile(it.path) } else Empty("No sheets for this song.")
+                SongTab.Info -> InfoView(song, remember(song.id) { model.mirror.files(song.id) }, { model.songFile(it.path)?.isFile == true },
+                    remember(song.id) { model.mirror.takes(song.id).size }, audio.hasStems, audio.hasInstrumental)
                 SongTab.Tab -> if (texts.hasTabs) TabView(texts.tabs) else Empty("No tab for this song.")
             }
         }
@@ -137,7 +140,7 @@ private fun Segments(items: List<Pair<String, Boolean>>, selected: String, onPic
             val on = label == selected
             Box(
                 Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (on) K7.accent else androidx.compose.ui.graphics.Color.Transparent)
-                    .clickable { onPick(label) }.padding(vertical = 10.dp),
+                    .clickable { onPick(label) }.defaultMinSize(minHeight = 48.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(label, color = if (on) K7.onAccent else if (filled) K7.text else K7.textTertiary)

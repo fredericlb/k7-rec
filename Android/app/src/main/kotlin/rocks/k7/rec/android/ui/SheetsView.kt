@@ -11,6 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -62,7 +64,7 @@ fun SheetsView(sheets: List<SongFile>, fileOf: (SongFile) -> File?) {
                 val on = s.id == sheet.id
                 Box(
                     Modifier.padding(end = 8.dp).clip(RoundedCornerShape(18.dp)).background(if (on) K7.accent else K7.surfaceCard)
-                        .clickable { picked = s.id }.padding(horizontal = 14.dp, vertical = 8.dp),
+                        .clickable { picked = s.id }.defaultMinSize(minHeight = 48.dp).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 14.dp),
                 ) { Text(s.name.ifEmpty { "Sheet" }, color = if (on) K7.onAccent else K7.text) }
             }
         }
@@ -144,7 +146,7 @@ private fun PdfSheet(file: File) {
             Modifier.align(Alignment.BottomEnd).padding(12.dp).clip(RoundedCornerShape(24.dp)).background(K7.surfaceSolid).padding(horizontal = 6.dp),
         ) {
             for ((label, dir) in listOf("A−" to -1, "A+" to 1)) {
-                Box(Modifier.clip(RoundedCornerShape(20.dp)).clickable { zoom = zoomStep(zoom, dir).coerceAtLeast(1.0) }.padding(horizontal = 12.dp, vertical = 12.dp)) {
+                Box(Modifier.clip(RoundedCornerShape(20.dp)).clickable { zoom = zoomStep(zoom, dir).coerceAtLeast(1.0) }.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                     Text(label, color = K7.text)
                 }
             }

@@ -17,12 +17,15 @@ class SyncService(
     private val pairing: Pairing,
     /** Called after a record or a commit changed the rows, from a server thread. */
     private val onChange: () -> Unit = {},
+    /** Called as a file's body arrives: the path, the bytes of the whole file held so far, and its size; from a server thread. */
+    private val onProgress: (path: String, held: Long, total: Long) -> Unit = { _, _, _ -> },
 ) {
     private val lock = Any()
 
     companion object {
         const val MAX_RECORD = 32L * 1024 * 1024
         const val MAX_JSON = 8L * 1024 * 1024
+        private const val PROGRESS_STEP = 256L * 1024
 
         /** A library path a push may name: under Songs/ or Takes/, no `..`, no empty part, no backslash or NUL. */
         fun validPath(path: String): Boolean {
@@ -83,11 +86,15 @@ class SyncService(
         FileOutputStream(part, start > 0).use { out ->
             val buf = ByteArray(64 * 1024)
             var left = r.contentLength
+            val total = start + r.contentLength
+            var reported = 0L
             while (left > 0) {
                 val n = r.body.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
                 if (n < 0) throw IOException("the body ended early")
                 out.write(buf, 0, n)
                 left -= n
+                val held = total - left
+                if (held - reported >= PROGRESS_STEP || left == 0L) { reported = held; onProgress(path, held, total) }
             }
         }
         if (range != null && part.length() != range.third) return HttpResponse(204)

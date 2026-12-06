@@ -65,6 +65,16 @@ It does not record, edit or import, and it has no account, no cloud and no serve
   seeks. An unnamed highlight reads "Highlight m:ss" and an unnamed marker "Marker", as on the iPhone.
 - **A song with takes shows "Takes (n)"** in its header, which opens the list of that song's takes; a take opened from either list returns to it.
 
+## Info, and what the Receive screen says
+
+- **Info is the fifth view**, read only: title, artist, capo, tags, and for each kind of file whether it is here (a
+  file that has not arrived counts as missing, never as an error), the stems and the number of takes. Like the
+  others, a view with content comes before an empty one.
+- **The Receive screen shows a push as it comes in**: the changes received, the files whole, and the name and
+  progress bar of the file arriving, reported by the service every 256 KB, so a long stem is seen to move.
+- **Controls are 48 dp at least**, the size Android asks of a target, and a control with no text has a
+  description for the screen reader.
+
 ## Finding a song
 
 - **The song list is searchable once it holds more than six songs**: every word typed must be in the title, the

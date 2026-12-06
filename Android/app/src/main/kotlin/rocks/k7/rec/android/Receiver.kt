@@ -8,6 +8,7 @@ import android.net.nsd.NsdServiceInfo
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -37,6 +38,13 @@ class Receiver(private val context: Context, private val model: LibraryModel) {
         private set
     var received by mutableIntStateOf(0)
         private set
+    /** The file arriving now, as its name, and how much of it is here (0 to 1). */
+    var arriving by mutableStateOf<String?>(null)
+        private set
+    var arrivingFraction by mutableFloatStateOf(0f)
+        private set
+    var filesHere by mutableIntStateOf(0)
+        private set
     var error by mutableStateOf<String?>(null)
         private set
 
@@ -53,9 +61,13 @@ class Receiver(private val context: Context, private val model: LibraryModel) {
         try {
             val fp = DeviceCert.fingerprint()
             val pairing = Pairing(fp, tokens).also { this.pairing = it }
-            val service = SyncService(model.mirror, model.files, pairing) {
-                main.post { model.reload(); received++; pairing.code?.let { code = it } ?: run { code = null } }
-            }
+            val service = SyncService(model.mirror, model.files, pairing, onChange = {
+                main.post { model.reload(); received++; code = pairing.code }
+            }, onProgress = { path, held, total ->
+                main.post {
+                    if (held >= total) { arriving = null; filesHere++ } else { arriving = path.substringAfterLast('/'); arrivingFraction = held.toFloat() / total }
+                }
+            })
             // The port is kept between sessions, so an iPhone's saved address stays good; a taken port is replaced.
             val ports = context.getSharedPreferences("receiver", Context.MODE_PRIVATE)
             val factory = DeviceCert.sslContext().serverSocketFactory

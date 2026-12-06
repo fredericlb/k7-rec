@@ -3,6 +3,7 @@ package rocks.k7.rec.android.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -106,7 +107,7 @@ fun ScoreSheet(file: File) {
 private fun ScoreButton(label: String, description: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.clip(RoundedCornerShape(20.dp)).let { if (enabled) it.clickable(onClickLabel = description, onClick = onClick) else it }
-            .padding(horizontal = 10.dp, vertical = 12.dp),
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) { Text(label, color = if (enabled) K7.text else K7.textTertiary) }
 }

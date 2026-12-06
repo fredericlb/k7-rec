@@ -3,6 +3,8 @@ package rocks.k7.rec.android.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,8 +36,8 @@ fun SongsScreen(songs: List<Song>, onTakes: () -> Unit, onReceive: () -> Unit, o
     Column(Modifier.fillMaxSize().background(K7.ground).safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Songs", color = K7.text, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-            Text("Takes", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onTakes).padding(8.dp))
-            Text("Receive", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onReceive).padding(8.dp))
+            Text("Takes", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onTakes).defaultMinSize(minHeight = 48.dp).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 8.dp))
+            Text("Receive", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onReceive).defaultMinSize(minHeight = 48.dp).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 8.dp))
         }
         var query by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
         if (songs.size > 6) androidx.compose.foundation.text.BasicTextField(

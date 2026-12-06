@@ -3,6 +3,7 @@ package rocks.k7.rec.android.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,7 +56,7 @@ fun ReceiveScreen(receiver: Receiver, onBack: () -> Unit) {
                 Text("Pairing code", color = K7.textSecondary)
             } else if (receiver.listening) {
                 Text("Paired", color = K7.text, style = MaterialTheme.typography.titleMedium)
-                Text("New code", color = K7.accentSoft, modifier = Modifier.clickable { receiver.newCode() }.padding(top = 8.dp))
+                Text("New code", color = K7.accentSoft, modifier = Modifier.clickable { receiver.newCode() }.defaultMinSize(minHeight = 48.dp).padding(top = 8.dp))
             }
         }
         if (receiver.listening) {
@@ -63,9 +64,16 @@ fun ReceiveScreen(receiver: Receiver, onBack: () -> Unit) {
                 "Address: ${receiver.addresses.joinToString(", ").ifEmpty { "no network" }}   Port: ${receiver.port}",
                 color = K7.textTertiary, modifier = Modifier.padding(top = 16.dp),
             )
-            Text("Changes received: ${receiver.received}", color = K7.textTertiary)
+            Text("Changes received: ${receiver.received}   Files: ${receiver.filesHere}", color = K7.textTertiary)
+            receiver.arriving?.let { name ->
+                Text("Receiving $name", color = K7.accentSoft, modifier = Modifier.padding(top = 12.dp))
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { receiver.arrivingFraction }, color = K7.accent, trackColor = K7.separator,
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                )
+            }
             Text("Paired iPhones: ${receiver.pairedDevices}", color = K7.textTertiary)
-            Text("Forget paired iPhones", color = K7.accentSoft, modifier = Modifier.clickable { receiver.forgetDevices() }.padding(top = 12.dp))
+            Text("Forget paired iPhones", color = K7.accentSoft, modifier = Modifier.clickable { receiver.forgetDevices() }.defaultMinSize(minHeight = 48.dp).padding(top = 12.dp))
         }
     }
 }

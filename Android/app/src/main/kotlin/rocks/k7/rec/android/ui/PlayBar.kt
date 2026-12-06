@@ -3,6 +3,8 @@ package rocks.k7.rec.android.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -52,6 +54,6 @@ fun PlayBar(audio: SongAudio, onStems: (() -> Unit)?) {
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp).semantics { contentDescription = "Position" },
         )
         Text("${clock(audio.positionMs)} / ${clock(audio.durationMs)}", color = K7.textSecondary)
-        if (onStems != null) Text("Mix", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onStems).padding(horizontal = 12.dp, vertical = 12.dp))
+        if (onStems != null) Text("Mix", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onStems).defaultMinSize(minHeight = 48.dp).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 12.dp))
     }
 }

@@ -5,6 +5,7 @@ package rocks.k7.rec.android.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,7 +51,7 @@ fun InstrumentSwitch(piano: Boolean, onChange: (Boolean) -> Unit) {
             val on = piano == isPiano
             Box(
                 Modifier.weight(1f).clip(RoundedCornerShape(15.dp)).background(if (on) K7.accent else Color.Transparent)
-                    .clickable { onChange(isPiano) }.padding(vertical = 8.dp),
+                    .clickable { onChange(isPiano) }.defaultMinSize(minHeight = 48.dp),
                 contentAlignment = Alignment.Center,
             ) { Text(label, color = if (on) K7.onAccent else K7.text) }
         }

@@ -3,6 +3,7 @@ package rocks.k7.rec.android.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,7 +66,7 @@ fun StemsSheet(audio: SongAudio, onClose: () -> Unit) {
 private fun Toggle(letter: String, description: String, on: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.padding(start = 8.dp).clip(RoundedCornerShape(14.dp)).background(if (on) K7.accent else K7.surfaceCard).clickable(onClick = onClick)
-            .semantics { contentDescription = description }.padding(horizontal = 16.dp, vertical = 10.dp),
+            .semantics { contentDescription = description }.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) { Text(letter, color = if (on) K7.onAccent else K7.text) }
 }
