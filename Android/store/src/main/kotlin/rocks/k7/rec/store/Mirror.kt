@@ -38,25 +38,23 @@ class Mirror(private val db: DocStore) {
     }
 
     private fun applySong(name: String, hash: String, r: SongRecord) = db.transaction {
-        for ((id, json) in db.all(Coll.SongFiles)) if (Row.parse(json).string("songId") == r.song.id) db.delete(Coll.SongFiles, id)
+        for ((id, _) in db.byRef(Coll.SongFiles, r.song.id)) db.delete(Coll.SongFiles, id)
         db.put(Coll.Songs, r.song.id, Json.write(r.song.toJson()))
-        for (f in r.files) db.put(Coll.SongFiles, f.id, Json.write(f.toJson()))
+        for (f in r.files) db.put(Coll.SongFiles, f.id, Json.write(f.toJson()), ref = f.songId)
         db.put(Coll.Records, name, hash)
     }
 
     private fun applyTake(name: String, hash: String, r: TakeRecord) = db.transaction {
         val path = r.take.audioPath
         if (path.isNotEmpty()) dropRecording(path)
-        db.put(Coll.Takes, r.take.id, Json.write(r.take.toJson()))
-        for (m in r.moments) db.put(Coll.Moments, m.id, Json.write(m.toJson()))
-        for (k in r.markers) db.put(Coll.Markers, k.id, Json.write(k.toJson()))
+        db.put(Coll.Takes, r.take.id, Json.write(r.take.toJson()), ref = r.take.songId)
+        for (m in r.moments) db.put(Coll.Moments, m.id, Json.write(m.toJson()), ref = m.recordingPath)
+        for (k in r.markers) db.put(Coll.Markers, k.id, Json.write(k.toJson()), ref = k.recordingPath)
         db.put(Coll.Records, name, hash)
     }
 
     private fun dropRecording(path: String) {
-        for (coll in listOf(Coll.Moments, Coll.Markers)) {
-            for ((id, json) in db.all(coll)) if (Row.parse(json).string("recordingPath") == path) db.delete(coll, id)
-        }
+        for (coll in listOf(Coll.Moments, Coll.Markers)) for ((id, _) in db.byRef(coll, path)) db.delete(coll, id)
     }
 
     /** What a finished push names it holds: every other record goes. Returns the names removed. */
@@ -73,7 +71,7 @@ class Mirror(private val db: DocStore) {
     }
 
     private fun removeSong(id: String) {
-        for ((fid, json) in db.all(Coll.SongFiles)) if (Row.parse(json).string("songId") == id) db.delete(Coll.SongFiles, fid)
+        for ((fid, _) in db.byRef(Coll.SongFiles, id)) db.delete(Coll.SongFiles, fid)
         db.delete(Coll.Songs, id)
     }
 
@@ -113,15 +111,15 @@ class Mirror(private val db: DocStore) {
     fun song(id: String): Song? = db.get(Coll.Songs, id)?.let { Song.from(Row.parse(it)) }
 
     fun files(songId: String): List<SongFile> =
-        db.all(Coll.SongFiles).map { SongFile.from(Row.parse(it.second)) }.filter { it.songId == songId }.sortedBy { it.position }
+        db.byRef(Coll.SongFiles, songId).map { SongFile.from(Row.parse(it.second)) }.sortedBy { it.position }
 
     fun takes(songId: String? = null): List<Take> =
-        db.all(Coll.Takes).map { Take.from(Row.parse(it.second)) }.filter { songId == null || it.songId == songId }
+        (if (songId == null) db.all(Coll.Takes) else db.byRef(Coll.Takes, songId)).map { Take.from(Row.parse(it.second)) }
             .sortedByDescending { it.createdAt }
 
     fun moments(recordingPath: String): List<Moment> =
-        db.all(Coll.Moments).map { Moment.from(Row.parse(it.second)) }.filter { it.recordingPath == recordingPath }.sortedBy { it.startSec }
+        db.byRef(Coll.Moments, recordingPath).map { Moment.from(Row.parse(it.second)) }.sortedBy { it.startSec }
 
     fun markers(recordingPath: String): List<Marker> =
-        db.all(Coll.Markers).map { Marker.from(Row.parse(it.second)) }.filter { it.recordingPath == recordingPath }.sortedBy { it.atSec }
+        db.byRef(Coll.Markers, recordingPath).map { Marker.from(Row.parse(it.second)) }.sortedBy { it.atSec }
 }

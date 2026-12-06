@@ -18,7 +18,10 @@ It does not record, edit or import, and it has no account, no cloud and no serve
 - **Three modules.** `text` and `store` are plain Kotlin on the JVM, so their tests run in seconds with
   `./gradlew test` and no device; `app` is the Android application over them. The store reaches SQLite only
   through the `DocStore` interface, which has a fake in memory for the tests.
-- **Storage is the platform's SQLite**, one `docs` table keyed by `(coll, id)` holding JSON, like the iOS store.
+- **Storage is the platform's SQLite**, one `docs` table keyed by `(coll, id)` holding JSON, like the iOS store, with
+  a `ref` column and an index for the lookups that would otherwise read every row: a song's files and takes by its
+  id, a recording's moments and markers by its path. A push of a large library (hundreds of songs) is then linear
+  in its size, not quadratic. A database made before the column had its keys filled from its own JSON on upgrade.
   No Room: the table has one shape and the store's design is already a document store.
 - **JSON is a codec of our own** (`Json.kt`, parse and write with sorted keys), since `org.json` is not on the
   JVM and a library for it would be the one third-party dependency of the store. A field that is missing or of

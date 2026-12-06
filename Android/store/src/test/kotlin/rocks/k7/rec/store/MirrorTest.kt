@@ -77,9 +77,9 @@ class MirrorTest {
     @Test fun aFailedWriteLeavesTheRowsAsTheyWere() {
         mirror.apply("song-s1.json", song("s1", "A"))
         val broken = object : DocStore by db {
-            override fun put(coll: Coll, id: String, json: String) {
+            override fun put(coll: Coll, id: String, json: String, ref: String) {
                 if (coll == Coll.Songs) error("disk full")
-                db.put(coll, id, json)
+                db.put(coll, id, json, ref)
             }
         }
         val failing = Mirror(broken)
