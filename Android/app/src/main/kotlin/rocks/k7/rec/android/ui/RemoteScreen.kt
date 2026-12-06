@@ -173,9 +173,13 @@ private fun androidx.compose.foundation.layout.ColumnScope.Panel(model: RemoteMo
             Phase.Paused -> { Round("Resume", K7.accent, enabled, 64) { model.resume() }; Round("Stop", K7.record, enabled, 88) { model.stop() } }
         }
     }
-    model.lastTake?.let {
-        Text("Saved on the K7. Send it to this phone from the K7's Settings, Send to Android.", color = K7.accentSoft, modifier = Modifier.padding(top = 16.dp))
-    }
+    model.fetching?.let { Text(it, color = K7.accentSoft, modifier = Modifier.padding(top = 16.dp)) }
+        ?: model.brought.lastOrNull()?.let { Text("\"$it\" is on this phone too: open Takes.", color = K7.accentSoft, modifier = Modifier.padding(top = 16.dp)) }
+        ?: model.lastTake?.let { Text("Saved on the K7.", color = K7.accentSoft, modifier = Modifier.padding(top = 16.dp)) }
+    if (s.phase == Phase.Idle && model.connected) Text(
+        "Fetch the K7's takes", color = if (model.fetching == null) K7.accentSoft else K7.textTertiary,
+        modifier = Modifier.fillMaxWidth().clickable(enabled = model.fetching == null) { model.fetchMissing() }.defaultMinSize(minHeight = 48.dp).padding(top = 12.dp, bottom = 12.dp),
+    )
 }
 
 @Composable

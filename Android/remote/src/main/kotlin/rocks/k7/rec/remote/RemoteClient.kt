@@ -11,11 +11,17 @@ import java.io.InputStream
 
 data class Reply(val status: Int, val body: String)
 
+/** An open file answer: its status, its headers with lower-case names, and the bytes. */
+class Download(val status: Int, val headers: Map<String, String>, val input: InputStream)
+
 interface RemoteTransport {
     fun request(method: String, path: String, body: String?, token: String?): Reply
 
     /** An open event stream; the caller closes it. */
     fun stream(path: String, token: String): InputStream
+
+    /** A file's bytes from `from` on (a `Range` request when `from` is above 0); the caller closes the stream. */
+    fun download(path: String, token: String, from: Long): Download
 
     /** The certificate fingerprints seen on this transport's connections, in order. */
     val seenFingerprints: List<ByteArray>
@@ -61,6 +67,18 @@ class RemoteClient(private val transport: RemoteTransport, private val token: St
 
     fun record(songId: String?): RemoteState =
         RemoteState.parse(call("POST", "/remote/record", Json.write(if (songId == null) emptyMap<String, Any>() else mapOf("songId" to songId))).body)
+
+    fun takes(): List<RemoteTake> =
+        ((Json.parse(call("GET", "/remote/takes").body) as? List<*>) ?: emptyList<Any?>()).mapNotNull { m ->
+            val r = (m as? Map<*, *>)?.let { Row(it.entries.associate { e -> e.key as String to e.value }) } ?: return@mapNotNull null
+            RemoteTake(r.string("id").ifEmpty { return@mapNotNull null }, r.string("title"), r.string("songId"), r.double("createdAt"), r.double("duration"), r.string("audioName"), r.double("size").toLong())
+        }
+
+    /** A take's record as the K7 writes it, byte for byte, since its hash is what the mirror keeps. */
+    fun takeRecord(id: String): ByteArray = call("GET", "/remote/takes/$id").body.toByteArray()
+
+    fun downloadAudio(id: String, from: Long): Download =
+        transport.download("/remote/takes/$id/audio", token ?: throw RemoteException(401, "unauthorized", "Pair first."), from)
 
     fun pause(): RemoteState = RemoteState.parse(call("POST", "/remote/pause").body)
     fun resume(): RemoteState = RemoteState.parse(call("POST", "/remote/resume").body)

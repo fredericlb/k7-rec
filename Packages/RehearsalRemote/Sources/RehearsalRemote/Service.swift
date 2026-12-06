@@ -26,6 +26,12 @@ public protocol RemoteRecorder: AnyObject, Sendable {
     func pause() async -> Bool
     func resume() async -> Bool
     func stop() async -> StopOutcome
+    /// The takes this K7 holds, newest first.
+    func takes() async -> [RemoteTake]
+    /// A take's record as the library's records write it (`take-<id>.json`), nil for an id it does not know.
+    func takeRecord(id: String) async -> Data?
+    /// A take's own audio file, nil for an id it does not know or a take with no file.
+    func takeAudio(id: String) async -> URL?
 }
 
 public enum RemoteCommand: String, Sendable { case start, pause, resume, stop }
@@ -34,6 +40,8 @@ public enum RemoteReply: Sendable, Equatable {
     case response(HTTPResponse)
     /// The transport sends `SSE.head`, then a feed's events, for this controller.
     case stream(controller: String)
+    /// The transport sends the file's head, then its bytes.
+    case file(RemoteFile)
 }
 
 public actor RemoteService {
@@ -41,6 +49,7 @@ public actor RemoteService {
     private let recorder: RemoteRecorder
     private let announce: @Sendable (RemoteCommand, String) -> Void
     private var starter: String?
+    private var digests: [String: String] = [:]
 
     /// `announce` is told of every order and the phone's name before it runs, so the K7 can show who is recording.
     public init(pairing: RemotePairing, recorder: RemoteRecorder, announce: @escaping @Sendable (RemoteCommand, String) -> Void = { _, _ in }) {
@@ -91,7 +100,40 @@ public actor RemoteService {
             case .empty: return .response(.json(await currentState()))
             case .notRecording: return .response(.error(409, "not_recording", "No take is running."))
             }
-        default: return .response(.error(404, "not_found", "No such route."))
+        case ("GET", "/remote/takes"): return .response(.json(await recorder.takes()))
+        default:
+            if request.method == "GET", request.path.hasPrefix("/remote/takes/") { return await takeRoute(request) }
+            return .response(.error(404, "not_found", "No such route."))
+        }
+    }
+
+    /// `/remote/takes/<id>` is a record, `/remote/takes/<id>/audio` the file; an id with a slash in it names nothing.
+    private func takeRoute(_ request: HTTPRequest) async -> RemoteReply {
+        let parts = request.path.dropFirst("/remote/takes/".count).split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+        guard let id = parts.first, !id.isEmpty, parts.count <= 2 else { return .response(.error(404, "not_found", "No such take.")) }
+        if parts.count == 1 {
+            guard let record = await recorder.takeRecord(id: id) else { return .response(.error(404, "not_found", "No such take.")) }
+            return .response(HTTPResponse(status: 200, headers: ["Content-Type": "application/json"], body: record))
+        }
+        guard parts[1] == "audio", let url = await recorder.takeAudio(id: id), let file = audioFile(url, range: request.headers["range"])
+        else { return .response(.error(404, "not_found", "No such file.")) }
+        return file
+    }
+
+    private func audioFile(_ url: URL, range: String?) -> RemoteReply? {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path), let size = (attributes[.size] as? NSNumber)?.int64Value else { return nil }
+        let key = "\(url.path)|\(size)|\((attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0)"
+        guard let digest = digests[key] ?? (try? FileDigest.sha256(of: url)) else { return nil }
+        digests[key] = digest
+        var headers = ["Accept-Ranges": "bytes", "Content-Type": "audio/mp4", "X-Sha256": digest, "X-File-Size": String(size)]
+        switch ByteRange.parse(range, size: size) {
+        case .whole: return .file(RemoteFile(status: 200, headers: headers, url: url, offset: 0, length: size))
+        case .partial(let offset, let length):
+            headers["Content-Range"] = "bytes \(offset)-\(offset + length - 1)/\(size)"
+            return .file(RemoteFile(status: 206, headers: headers, url: url, offset: offset, length: length))
+        case .unsatisfiable:
+            headers["Content-Range"] = "bytes */\(size)"
+            return .response(HTTPResponse(status: 416, headers: headers))
         }
     }
 

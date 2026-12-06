@@ -89,7 +89,9 @@ It does not record, edit or import, and it has no account, no cloud and no serve
   rests, the K7's own words when it refuses (a microphone not allowed). The link is a stream read until it fails,
   then reopened every two seconds; a stream that is silent for 40 seconds is taken for dead, since the K7 sends a
   comment every 15. A 401 means the K7 forgot this phone, and asks to pair again.
-- **Leaving the screen ends the link, never the take**: the take is the K7's.
+- **Leaving the screen ends the link, never the take**: the take is the K7's, and the phone brings a copy of it over
+  as soon as it stops (and the K7's other takes on a tap): audio resumed after a cut, checked by its digest, then the
+  record; the take then shows in Takes with its waveform.
 
 ## Finding a song
 

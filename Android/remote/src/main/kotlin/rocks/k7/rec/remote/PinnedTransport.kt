@@ -58,6 +58,15 @@ class PinnedTransport(private val host: String, private val port: Int, private v
         }
     }
 
+    override fun download(path: String, token: String, from: Long): Download {
+        val c = open("GET", path, token, 30_000)
+        if (from > 0) c.setRequestProperty("Range", "bytes=$from-")
+        val status = c.responseCode
+        if (status >= 400) throw RemoteClient.errorOf(Reply(status, c.errorStream?.bufferedReader()?.readText().orEmpty()).let { r -> if (status == 416) Reply(416, """{"error":"range","message":"The K7 holds a shorter file."}""") else r })
+        val headers = c.headerFields.filterKeys { it != null }.mapKeys { it.key.lowercase() }.mapValues { it.value.first() }
+        return Download(status, headers, c.inputStream)
+    }
+
     /** A state stream: a quiet link still sends a comment every 15 seconds, so 40 without a byte is a dead one. */
     override fun stream(path: String, token: String): InputStream {
         val c = open("GET", path, token, 40_000)

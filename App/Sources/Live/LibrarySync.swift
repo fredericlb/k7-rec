@@ -89,6 +89,15 @@ struct LibrarySync: @unchecked Sendable {
         return out
     }
 
+    /// One take's record, the bytes `snapshot` would give it, for a phone that asks for that take alone; nil for an unknown id.
+    func takeRecord(id: String) async throws -> Data? {
+        guard let take = try await store.get(RehearsalStore.Take.self, id) else { return nil }
+        let named = Filter("recordingPath", equals: .text(take.audioPath))
+        let moments = take.audioPath.isEmpty ? [] : try await store.list(Query<Moment>(where: [named], orderBy: "startSec"))
+        let markers = take.audioPath.isEmpty ? [] : try await store.list(Query<Marker>(where: [named], orderBy: "atSec"))
+        return try Self.encode(TakeRecord(take: take, moments: moments, markers: markers))
+    }
+
     static func encode<T: Encodable>(_ value: T) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]

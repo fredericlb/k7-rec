@@ -49,6 +49,9 @@ POST /remote/record    {"songId": "..."} (optional)      -> state | 409 already_
 POST /remote/pause                                       -> state | 409 not_recording
 POST /remote/resume                                      -> state | 409 not_recording
 POST /remote/stop                                        -> state, with `takeId` of the saved take | 409 not_recording
+GET  /remote/takes                                       -> [{id, title, songId, createdAt, duration, audioName, size}], newest first
+GET  /remote/takes/<id>                                  -> the take's record, the bytes `take-<id>.json` holds (docs/push.md)
+GET  /remote/takes/<id>/audio    [Range: bytes=a-]       -> the take's own audio, 200 or 206, | 416 | 404
 ```
 
 The state is `{state: idle|recording|paused, elapsed, level, songId, songTitle, pauseCause: user|inputLost|interrupted|null,
@@ -64,10 +67,23 @@ has found, `controller` the name of the phone that started the running take, and
 - **Controllers are listed in Settings and can be revoked** one by one or all at once; a revoked phone's next call is a 401.
 - **A take belongs to the K7.** If the link drops, the take goes on; the phone reconnects and reads the state again.
 
+## A take reaches the phone by the same channel
+
+- **The phone asks for a take by its id, never by a path**: the record, then the file, which is the take's own audio and
+  nothing else (an id with a slash in it, or a take with no file, is a 404). The file comes with the SHA-256 of the WHOLE
+  file (`X-Sha256`) and its size (`X-File-Size`), also on a `206`, so a copy resumed after a cut is checked against the
+  K7's file and not against the tail it was sent.
+- **The file is sent in 256 KB blocks**, each after the last has gone, so a long take is never held whole on the K7.
+- **The phone brings the audio first and the record after**, so a take shows only once its sound is here; the audio is
+  written beside its place as `<name>.part`, moved only when its hash is the K7's, and a part that does not check out
+  is dropped and the take fetched again from the start once. The record's `audioPath` must be one name, with no `/`.
+- **A take is brought at once when the phone stops it**, and the K7's other takes when the person asks (the newest
+  twenty this phone does not hold). Takes fetched this way are in the phone's library like any: `docs/push.md`'s
+  commit of another library removes what it does not name, as it does for a push from the same K7.
+
 ## Not here
 
-The take's file and records reach the phone by the library's own channel (`docs/push.md`), not by this one; listening
-to the input live is not offered; the metronome and the detection of moments are for the K7's own screen.
+Listening to the input live is not offered; the metronome and the detection of moments are for the K7's own screen.
 
 ## What a run of the real app showed
 
@@ -78,9 +94,9 @@ with 409, pause and resume, an event stream at 10 events a second, and a stop th
 opened its page on the K7. A restart of the app kept the switch, the port, the certificate and the paired phone.
 The stop's id comes back from the stop itself: the Takes tab clears the app's "stopped take" as soon as it has opened it.
 
-The Android client against that same app: paired by address from an emulator (the simulator's listener on the Mac), a
+The Android client against that same app (later, with takes): paired by address from an emulator (the simulator's listener on the Mac), a
 song chosen from the K7's list, a take started (the K7's banner names the phone), the clock, level and live bars
-moving on the phone, pause, resume and stop, and "Saved on the K7" after it. The pinned trust manager and the
+moving on the phone, pause, resume and stop, and, after the stop, the take fetched to the phone (a file `take-<id>.m4a` in its Takes folder, listed in its Takes with its length and its waveform), then the K7's earlier takes on a request. The pinned trust manager and the
 pairing proof ran for real; a wrong fingerprint's refusal is covered by `docs/push.md`'s tests of the same code.
 
 ## Only a device can verify

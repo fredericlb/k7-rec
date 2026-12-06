@@ -46,9 +46,16 @@ final class FakeRecorder: RemoteRecorder, @unchecked Sendable {
     private var s = RemoteState()
     var micRefused: String?
     var calls: [String] = []
+    /// What the K7 holds: a take's id with its record and its audio file.
+    var held: [String: (record: Data, audio: URL?)] = [:]
 
     func state() async -> RemoteState { lock.withLock { s } }
     func songs() async -> [RemoteSong] { [RemoteSong(id: "s1", title: "Sinnerman", artist: "Nina Simone")] }
+    func takes() async -> [RemoteTake] {
+        held.keys.sorted().map { RemoteTake(id: $0, title: "Take \($0)", songId: "s1", createdAt: 1_700_000_000, duration: 12, audioName: "\($0).m4a", size: 0) }
+    }
+    func takeRecord(id: String) async -> Data? { held[id]?.record }
+    func takeAudio(id: String) async -> URL? { held[id]?.audio }
     func start(songID: String?) async -> StartOutcome {
         lock.withLock {
             calls.append("start \(songID ?? "-")")

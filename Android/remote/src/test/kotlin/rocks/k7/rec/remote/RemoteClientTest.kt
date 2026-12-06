@@ -28,6 +28,7 @@ private class FakeK7(val fingerprints: List<ByteArray> = listOf(ByteArray(32) { 
     }
 
     override fun stream(path: String, token: String): InputStream = ByteArrayInputStream(stream.toByteArray())
+    override fun download(path: String, token: String, from: Long) = Download(200, emptyMap(), ByteArrayInputStream(ByteArray(0)))
 }
 
 class RemoteClientTest {

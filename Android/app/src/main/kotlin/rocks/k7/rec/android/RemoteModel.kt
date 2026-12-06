@@ -23,13 +23,14 @@ import rocks.k7.rec.remote.RemoteClient
 import rocks.k7.rec.remote.RemoteException
 import rocks.k7.rec.remote.RemoteSong
 import rocks.k7.rec.remote.RemoteState
+import rocks.k7.rec.remote.TakeFetcher
 import rocks.k7.rec.store.Json
 import rocks.k7.rec.sync.hex
 import rocks.k7.rec.sync.unhex
 
 data class FoundK7(val name: String, val host: String, val port: Int)
 
-class RemoteModel(private val context: Context) {
+class RemoteModel(private val context: Context, private val library: LibraryModel) {
     private val prefs = context.getSharedPreferences("remote", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val nsd = context.getSystemService(Context.NSD_SERVICE) as NsdManager
@@ -52,6 +53,12 @@ class RemoteModel(private val context: Context) {
         private set
     /// The take the last stop saved, shown until the next order.
     var lastTake by mutableStateOf<String?>(null)
+        private set
+    /// What the phone is bringing over from the K7 now ("Rehearsal, 42%"), nil when nothing is.
+    var fetching by mutableStateOf<String?>(null)
+        private set
+    /// The titles of the takes brought over since this screen opened.
+    var brought by mutableStateOf<List<String>>(emptyList())
         private set
 
     private var loop: Job? = null
@@ -161,11 +168,51 @@ class RemoteModel(private val context: Context) {
             try {
                 val s = work(RemoteClient(PinnedTransport(k7.host, k7.port, unhex(k7.fingerprintHex)), k7.token))
                 withContext(Dispatchers.Main) { state = s; lastTake = s.takeId ?: lastTake }
+                // A take just stopped is brought over at once: it is what the person came to record.
+                s.takeId?.let { fetch(listOf(it), RemoteClient(PinnedTransport(k7.host, k7.port, unhex(k7.fingerprintHex)), k7.token)) }
             } catch (e: Exception) {
                 fail(e)
             } finally {
                 withContext(Dispatchers.Main) { busy = false }
             }
+        }
+    }
+
+    /// Brings the takes of this K7 that this phone does not hold yet, newest first, at most twenty.
+    fun fetchMissing() {
+        val k7 = current ?: return
+        if (fetching != null) return
+        fetching = "Looking at the K7's takes…"
+        error = null
+        scope.launch {
+            try {
+                val client = RemoteClient(PinnedTransport(k7.host, k7.port, unhex(k7.fingerprintHex)), k7.token)
+                val have = library.mirror.takes().map { it.id }.toSet()
+                val missing = client.takes().filter { it.id !in have }.take(20).map { it.id }
+                if (missing.isEmpty()) withContext(Dispatchers.Main) { fetching = null; error = "This phone already holds every take of the K7." } else fetch(missing, client)
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { fetching = null }
+                fail(e)
+            }
+        }
+    }
+
+    private suspend fun fetch(ids: List<String>, client: RemoteClient) {
+        val fetcher = TakeFetcher(client, library.files, library.mirror)
+        try {
+            for ((n, id) in ids.withIndex()) {
+                withContext(Dispatchers.Main) { fetching = "Bringing take ${n + 1} of ${ids.size}…" }
+                var last = -1
+                val title = fetcher.fetch(id) { held, total ->
+                    val pct = if (total > 0) (held * 100 / total).toInt() else 0
+                    if (pct != last) { last = pct; scope.launch(Dispatchers.Main) { fetching = "Bringing take ${n + 1} of ${ids.size}, $pct%" } }
+                }
+                withContext(Dispatchers.Main) { library.reload(); brought = brought + title }
+            }
+        } catch (e: Exception) {
+            fail(e)
+        } finally {
+            withContext(Dispatchers.Main) { fetching = null }
         }
     }
 

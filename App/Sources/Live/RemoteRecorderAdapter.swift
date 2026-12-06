@@ -75,4 +75,27 @@ final class RemoteRecorderAdapter: RemoteRecorder, @unchecked Sendable {
         // The id comes back from the stop itself: the Takes tab clears `stoppedTake` as soon as it has opened the take.
         return await model.stopTake().map { .saved(takeID: $0) } ?? .empty
     }
+
+    // MARK: handing a take to a phone
+
+    func takes() async -> [RemoteTake] {
+        await MainActor.run { model.recorder.takes }.compactMap { take in
+            guard let url = take.audioURL else { return nil }
+            let size = ((try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? NSNumber)?.int64Value ?? 0
+            return RemoteTake(id: take.id, title: take.title, songId: take.songID, createdAt: take.date.timeIntervalSince1970,
+                              duration: take.duration, audioName: url.lastPathComponent, size: size)
+        }
+    }
+
+    func takeRecord(id: String) async -> Data? {
+        guard let sync = await MainActor.run(body: { model.sync }) else { return nil }
+        return await sync.takeRecord(id: id)
+    }
+
+    func takeAudio(id: String) async -> URL? {
+        guard let url = await audioURL(id), FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return url
+    }
+
+    @MainActor private func audioURL(_ id: String) async -> URL? { await model.recorder.take(id: id)?.audioURL }
 }

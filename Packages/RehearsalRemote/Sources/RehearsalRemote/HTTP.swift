@@ -89,10 +89,17 @@ public struct HTTPResponse: Sendable, Equatable {
     }
 
     static let reasons = [
-        200: "OK", 204: "No Content", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found",
+        200: "OK", 204: "No Content", 206: "Partial Content", 416: "Range Not Satisfiable", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found",
         405: "Method Not Allowed", 409: "Conflict", 413: "Payload Too Large", 422: "Unprocessable Content",
         431: "Request Header Fields Too Large", 500: "Internal Server Error", 501: "Not Implemented",
     ]
+
+    /// The head of an answer whose body the transport sends itself, `contentLength` bytes long.
+    public static func head(status: Int, headers: [String: String], contentLength: Int64, keepAlive: Bool) -> Data {
+        var head = "HTTP/1.1 \(status) \(reasons[status] ?? "Status")\r\nContent-Length: \(contentLength)\r\nConnection: \(keepAlive ? "keep-alive" : "close")\r\n"
+        for (k, v) in headers.sorted(by: { $0.key < $1.key }) { head += "\(k): \(v)\r\n" }
+        return Data((head + "\r\n").utf8)
+    }
 
     public func serialized(keepAlive: Bool = true) -> Data {
         var head = "HTTP/1.1 \(status) \(Self.reasons[status] ?? "Status")\r\nContent-Length: \(body.count)\r\nConnection: \(keepAlive ? "keep-alive" : "close")\r\n"

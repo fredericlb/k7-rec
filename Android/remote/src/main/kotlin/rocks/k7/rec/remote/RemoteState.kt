@@ -43,3 +43,6 @@ data class RemoteSong(val id: String, val title: String, val artist: String)
 
 /** An order the K7 refused or could not carry out, with the words to show. */
 class RemoteException(val status: Int, val code: String, message: String) : Exception(message)
+
+/** A take a K7 holds; the record is fetched by id. */
+data class RemoteTake(val id: String, val title: String, val songId: String, val createdAt: Double, val duration: Double, val audioName: String, val size: Long)

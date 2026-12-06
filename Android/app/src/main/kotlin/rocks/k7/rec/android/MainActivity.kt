@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         model = LibraryModel(applicationContext)
         receiver = Receiver(applicationContext, model)
-        remote = RemoteModel(applicationContext)
+        remote = RemoteModel(applicationContext, model)
         DebugSeed.run(model)
         setContent {
             K7Theme {

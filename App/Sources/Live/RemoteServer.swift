@@ -189,6 +189,8 @@ final class RemotePeer: @unchecked Sendable {
                     case .stream:
                         self.streaming = true
                         self.send(SSE.head) { self.pump() }
+                    case .file(let file):
+                        self.sendFile(file) { self.queue.async { self.busy = false; self.process() } }
                     }
                 }
             }
@@ -209,6 +211,27 @@ final class RemotePeer: @unchecked Sendable {
                 try? await Task.sleep(for: .milliseconds(100))
             }
             self?.close()
+        }
+    }
+
+    /// A file's head, then its bytes in 256 KB blocks, each sent once the last has gone, so a long take is never held whole.
+    private func sendFile(_ file: RemoteFile, then done: @escaping @Sendable () -> Void) {
+        send(file.head(keepAlive: true)) { [self] in
+            Task {
+                guard let handle = try? FileHandle(forReadingFrom: file.url) else { return close() }
+                defer { try? handle.close() }
+                do { try handle.seek(toOffset: UInt64(file.offset)) } catch { return close() }
+                var left = file.length
+                while left > 0 {
+                    guard let chunk = try? handle.read(upToCount: Int(min(256 * 1024, left))), !chunk.isEmpty else { return close() }
+                    left -= Int64(chunk.count)
+                    let ok = await withCheckedContinuation { (finished: CheckedContinuation<Bool, Never>) in
+                        connection.send(content: chunk, completion: .contentProcessed { finished.resume(returning: $0 == nil) })
+                    }
+                    if !ok { return close() }
+                }
+                done()
+            }
         }
     }
 
