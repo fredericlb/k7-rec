@@ -37,7 +37,7 @@ public struct URLSessionTransport: PushTransport {
     let delegate: PinDelegate
 
     /// `pinned` nil is for pairing: any certificate is accepted and its fingerprint is read from `seenFingerprints`.
-    public init(host: String, port: Int, pinned: Data?, token: String?) {
+    public init(host: String, port: Int, pinned: Data?, token: String?, requestTimeout: TimeInterval = 30) {
         var parts = URLComponents()
         parts.scheme = "https"
         parts.host = host
@@ -46,7 +46,7 @@ public struct URLSessionTransport: PushTransport {
         self.token = token
         delegate = PinDelegate(pinned: pinned)
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 30
+        config.timeoutIntervalForRequest = requestTimeout
         config.timeoutIntervalForResource = 6 * 3600
         config.waitsForConnectivity = false
         session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)

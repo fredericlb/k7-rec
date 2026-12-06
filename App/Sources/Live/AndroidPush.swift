@@ -202,6 +202,13 @@ final class AndroidPush {
                 }
             }
             connection.start(queue: .global())
+            // A phone seen by Bonjour but not reachable by TCP (a VPN on it, a router that isolates clients) never answers.
+            DispatchQueue.global().asyncAfter(deadline: .now() + 8) {
+                if once.first() {
+                    done.resume(throwing: PushError.notReachable("The phone is in sight but does not answer. If it runs a VPN, its replies cannot reach this network: exclude K7 REC from the VPN or turn it off."))
+                    connection.cancel()
+                }
+            }
         }
     }
 

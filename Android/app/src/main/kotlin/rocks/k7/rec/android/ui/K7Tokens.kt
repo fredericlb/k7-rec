@@ -20,4 +20,6 @@ object K7 {
     val danger = Color(0xFFD0343A)
     /// Recording, and nothing else (the tokens' `record`).
     val record = Color(0xFFFF5A52)
+    /// A warning's text (the tokens' `warningText`).
+    val warning = Color(0xFFFFD89A)
 }

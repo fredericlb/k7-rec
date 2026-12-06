@@ -22,7 +22,8 @@ public struct PairedDevice: Codable, Equatable, Sendable {
 
 public enum Pairing {
     public static func pair(host: String, port: Int, code: String, name: String, service: String? = nil) async throws -> PairedDevice {
-        let capture = URLSessionTransport(host: host, port: port, pinned: nil, token: nil)
+        // A pairing that gets no answer in 12 seconds is over: the phone may be in sight but cut off from this network.
+        let capture = URLSessionTransport(host: host, port: port, pinned: nil, token: nil, requestTimeout: 12)
         // Any request shows the certificate; the answer (a 401) is not used.
         _ = try await capture.get("/manifest")
         guard let fingerprint = capture.seenFingerprints.first else { throw PushError.wrongCertificate }

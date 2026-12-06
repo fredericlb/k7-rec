@@ -69,6 +69,15 @@ The certificate is made by the Android keystore, which keeps its key (EC P-256).
 digest as well as SHA-2, because the TLS stack hands the keystore a finished digest to sign and a key limited to
 SHA-2 refuses it: the handshake then fails with `INCOMPATIBLE_DIGEST`.
 
+## A VPN on the Android device
+
+A tunnel that takes every route (WireGuard with `AllowedIPs = 0.0.0.0/0`, say) sends the device's replies to the local
+network into the tunnel: the iPhone sees the device by Bonjour and a ping answers, yet no TCP connection completes,
+and a pairing waits for ever. The device's own routing table shows it (a route to a LAN address goes through the tunnel
+interface), and its server answers at once through `adb`. The Android app says when a VPN is the default network and
+what to do (exclude K7 REC from the VPN, or turn it off); the iPhone ends a pairing that gets no answer in eight
+seconds (the resolution) or twelve (the request) and names the same cause.
+
 ## What the iPhone says when it fails
 
 A pin that does not match (the delegate cancels the challenge) is "not the phone that was paired"; a connection that

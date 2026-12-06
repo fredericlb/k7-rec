@@ -150,7 +150,7 @@ class RemoteModel(private val context: Context, private val library: LibraryMode
         val text = when {
             e is RemoteException -> e.message ?: "The K7 refused."
             e is java.net.ConnectException || e is java.net.SocketTimeoutException || e is java.net.UnknownHostException ->
-                "The K7 could not be reached. Is K7 REC open there, with Remote control on?"
+                "The K7 could not be reached. Is K7 REC open there, with Remote control on?" + if (Vpn.active(context)) " " + Vpn.HINT else ""
             e is javax.net.ssl.SSLException -> "This is not the K7 that was paired."
             else -> e.message ?: e.toString()
         }

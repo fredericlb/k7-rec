@@ -46,6 +46,7 @@ fun ReceiveScreen(receiver: Receiver, onBack: () -> Unit) {
             color = K7.textSecondary, modifier = Modifier.padding(vertical = 12.dp),
         )
         receiver.error?.let { Text(it, color = K7.danger) }
+        if (receiver.vpn) Text(rocks.k7.rec.android.Vpn.HINT, color = K7.warning, modifier = Modifier.padding(bottom = 12.dp))
         val code = receiver.code
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(K7.surfaceCard).padding(20.dp),

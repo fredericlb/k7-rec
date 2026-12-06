@@ -47,6 +47,9 @@ class Receiver(private val context: Context, private val model: LibraryModel) {
         private set
     var error by mutableStateOf<String?>(null)
         private set
+    /// True when a VPN is the default network: the iPhone may see this phone and still never connect.
+    var vpn by mutableStateOf(false)
+        private set
 
     private val tokens = PrefsTokens(context)
     private var server: HttpServer? = null
@@ -76,6 +79,7 @@ class Receiver(private val context: Context, private val model: LibraryModel) {
             server = HttpServer(socket, service::handle).also { it.start() }
             port = socket.localPort
             addresses = localAddresses()
+            vpn = Vpn.active(context)
             code = pairing.newCode()
             advertise(port, hex(fp).take(16))
             ReceiveService.start(context)
