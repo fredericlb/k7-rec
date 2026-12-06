@@ -32,13 +32,14 @@ import androidx.compose.ui.unit.dp
 import rocks.k7.rec.android.LibraryModel
 import rocks.k7.rec.store.Song
 
-private enum class SongTab(val label: String) { Chords("Chords"), Lyrics("Lyrics"), Tab("Tab") }
+private enum class SongTab(val label: String) { Chords("Chords"), Lyrics("Lyrics"), Sheets("Sheets"), Tab("Tab") }
 
 @Composable
 fun SongScreen(model: LibraryModel, song: Song, onBack: () -> Unit) {
     val texts = remember(song.id) { model.texts(song.id) }
     var semitones by remember(song.id) { mutableIntStateOf(model.prefs.transpose(song.id)) }
-    val has = mapOf(SongTab.Chords to texts.hasChords, SongTab.Lyrics to texts.hasLyrics, SongTab.Tab to texts.hasTabs)
+    val sheets = remember(song.id) { model.sheets(song.id) }
+    val has = mapOf(SongTab.Chords to texts.hasChords, SongTab.Lyrics to texts.hasLyrics, SongTab.Sheets to sheets.isNotEmpty(), SongTab.Tab to texts.hasTabs)
     // Tabs with content first, each group in its own order; the song opens on the first.
     val ordered = SongTab.entries.sortedBy { if (has[it] == true) 0 else 1 }
     var picked by rememberSaveable(song.id) { mutableStateOf<String?>(null) }
@@ -55,7 +56,7 @@ fun SongScreen(model: LibraryModel, song: Song, onBack: () -> Unit) {
         Segments(ordered.map { it.label to (has[it] == true) }, current.label) { label ->
             picked = SongTab.entries.first { it.label == label }.name
         }
-        if (current != SongTab.Lyrics) {
+        if (current == SongTab.Chords || current == SongTab.Tab) {
             Row(
                 Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -72,6 +73,7 @@ fun SongScreen(model: LibraryModel, song: Song, onBack: () -> Unit) {
             when (current) {
                 SongTab.Chords -> if (texts.hasChords) ChordsView(texts.chords, semitones) else Empty("No chords for this song.")
                 SongTab.Lyrics -> if (texts.hasLyrics) LyricsView(texts.lyrics) else Empty("No lyrics for this song.")
+                SongTab.Sheets -> if (sheets.isNotEmpty()) SheetsView(sheets) { model.files.file(it.path) } else Empty("No sheets for this song.")
                 SongTab.Tab -> if (texts.hasTabs) TabView(texts.tabs) else Empty("No tab for this song.")
             }
         }

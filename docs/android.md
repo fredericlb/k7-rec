@@ -23,9 +23,12 @@ It does not record, edit or import, and it has no account, no cloud and no serve
 - **JSON is a codec of our own** (`Json.kt`, parse and write with sorted keys), since `org.json` is not on the
   JVM and a library for it would be the one third-party dependency of the store. A field that is missing or of
   another type reads as its zero, as on iOS.
-- **Scores are Verovio's JavaScript build in a WebView**, the bundle iOS ships (`App/Resources/Score`), fed the
-  MusicXML. Playback is the MIDI Verovio exports, played by the platform's own synth; the SONiVOX bank is not
-  bundled. The hazard is the synth's quality, which differs per vendor.
+- **Scores are the iOS page, unchanged in logic.** Verovio's JavaScript build, `score.html` and `score.js` are the
+  iOS app's own files, copied into the Android assets by Gradle at build time and never held twice. The page
+  reaches the app through `window.webkit` on iOS and `window.K7Bridge` on Android. An Android class on the root
+  element draws the score in a light colour on the dark ground, which replaces the inversion filter. Playback is
+  the MIDI Verovio writes, played by the platform's `MediaPlayer` and its built-in synth; the SONiVOX bank is not
+  bundled. The hazard is that synth's quality, which differs per vendor.
 - **Stems are mixed by one `AudioTrack`.** The stems are decoded with `MediaCodec` and summed in code, so they
   start and stay together; N players would drift. Separation is not on Android: the stems are files the iPhone sends.
 - **Songs' audio, sheets and takes play through Media3** (an AndroidX library; see the library list below).
@@ -43,7 +46,11 @@ It does not record, edit or import, and it has no account, no cloud and no serve
 - **Regexes run on two engines.** The JVM needs `UNICODE_CHARACTER_CLASS` for `\s`; Android's ICU engine is
   Unicode-aware already and throws on that flag, so `rx` tries the flag and falls back. A pattern that works in
   the JVM tests can still fail on the phone, so the screens are checked on an emulator too.
-- **Chord diagrams, following the sung line and sheets** wait for the audio player and the sheet viewer.
+- **Sheets are chips in the record's order, the picked one drawn by its extension**: an image (pinch and pan,
+  read at 2048 pixels at most), a PDF (`PdfRenderer`, one page open at a time, a column fitted to the width, the zoom
+  steps widen it), or a score with its part menu, shift of up to 12 semitones either way and zoom. A sheet whose
+  file has not arrived is shown as pending.
+- **Chord diagrams and following the sung line** wait for the audio player.
 
 ## Sync: Android serves, the iPhone pushes
 

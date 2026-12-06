@@ -10,7 +10,8 @@ const LAYOUT = {
 };
 const PLAYING = "score-playing";
 const host = document.getElementById("pages");
-const post = (msg) => window.webkit.messageHandlers.score.postMessage(msg);
+// The iOS web view and the Android one each give the page one door to the app.
+const post = (msg) => window.webkit ? window.webkit.messageHandlers.score.postMessage(msg) : window.K7Bridge.post(JSON.stringify(msg));
 
 let tk = null;
 let lit = [];

@@ -49,6 +49,13 @@ An `.mxl` is a zip whose `META-INF/container.xml` names the score inside it. `Lo
 archive's directory and inflates the entry with the Compression framework, since the Swift side needs the score
 as text to list and cut its parts. One without a container is read by its one `.musicxml` or `.xml`.
 
+## Android draws the same page
+
+The Android app loads the same `score.html`, `score.js` and Verovio build from this folder, so a score is
+engraved by the same code on both. The page's one platform seam is how it reaches the app (`window.webkit` or
+`window.K7Bridge`); its dark look is a CSS class the Android app sets, since that web view follows no system scheme.
+`docs/android.md` has the rest.
+
 ## Only a device can verify
 
 - How long the module takes to compile on the oldest supported phone, and whether a long score stutters while lit.

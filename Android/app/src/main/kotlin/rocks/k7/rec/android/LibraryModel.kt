@@ -27,6 +27,9 @@ class LibraryModel(context: Context, db: DocStore = SqliteDocStore(context)) {
 
     fun reload() { songs = mirror.songs() }
 
+    /** The song's sheets in the record's order. */
+    fun sheets(songId: String) = mirror.files(songId).filter { it.kind == SongFileKind.Sheet }
+
     fun texts(songId: String): SongTexts {
         val byKind = mirror.files(songId).groupBy { it.kind }
         fun text(kind: SongFileKind) = byKind[kind]?.firstNotNullOfOrNull { files.read(it.path) } ?: ""

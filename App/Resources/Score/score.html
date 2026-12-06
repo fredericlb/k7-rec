@@ -14,6 +14,11 @@
     html, body { background: #1c1c1e; }
     #pages svg { filter: invert(1) hue-rotate(180deg); }
   }
+  /* The Android app says so with a class, and draws in a light colour, not an inversion: the emulator's web view showed none. */
+  html.dark, html.dark body { background: #1c1c1e; }
+  html.dark #pages svg { color: #f2f2f7; }
+  html.dark #pages svg * { fill: currentColor; stroke: currentColor; }
+  html.dark #pages svg .score-playing, html.dark #pages svg .score-playing * { fill: #ff5252; stroke: #ff5252; }
 </style>
 </head>
 <body>
