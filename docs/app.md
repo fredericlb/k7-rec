@@ -74,7 +74,8 @@ mapped from the store's models, so a model change does not reach the views.
 - **A listing never carries a take's envelope**; the detail page loads it with `take(id:)`.
 - **The playhead is not part of the waveform.** `WaveformBars` is an `Equatable` Canvas fed only the
   samples; a separate overlay moves on a `TimelineView` that ticks only while playing.
-- **Debug builds import `-ImportOnLaunch a:b`** (host paths), which lets the simulator be fed with no picker.
+- **Debug builds import `-ImportOnLaunch a:b`** (host paths), which lets the simulator be fed with no picker, and
+  `-PushCode` and `-PushAddress` fill the Send to Android card, since a simulator cannot be typed into (`docs/push.md`).
 
 ## Device only
 

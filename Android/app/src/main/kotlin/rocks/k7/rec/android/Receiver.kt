@@ -56,7 +56,11 @@ class Receiver(private val context: Context, private val model: LibraryModel) {
             val service = SyncService(model.mirror, model.files, pairing) {
                 main.post { model.reload(); received++; pairing.code?.let { code = it } ?: run { code = null } }
             }
-            val socket = DeviceCert.sslContext().serverSocketFactory.createServerSocket(0)
+            // The port is kept between sessions, so an iPhone's saved address stays good; a taken port is replaced.
+            val ports = context.getSharedPreferences("receiver", Context.MODE_PRIVATE)
+            val factory = DeviceCert.sslContext().serverSocketFactory
+            val socket = try { factory.createServerSocket(ports.getInt("port", 0)) } catch (e: java.io.IOException) { factory.createServerSocket(0) }
+            ports.edit().putInt("port", socket.localPort).apply()
             server = HttpServer(socket, service::handle).also { it.start() }
             port = socket.localPort
             addresses = localAddresses()

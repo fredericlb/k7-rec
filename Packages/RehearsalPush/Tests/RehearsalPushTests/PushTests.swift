@@ -171,6 +171,16 @@ final class FakePhone: PushTransport, @unchecked Sendable {
     }
 }
 
+@Suite struct PairedDeviceTests {
+    @Test func aDeviceSavedBeforeTheServiceNameWasKeptStillReads() throws {
+        let old = Data(#"{"host":"10.0.0.2","port":4000,"fingerprint":"AAAA","token":"t","name":"Pixel"}"#.utf8)
+        let device = try JSONDecoder().decode(PairedDevice.self, from: old)
+        #expect(device.service == nil && device.port == 4000)
+        let again = try JSONDecoder().decode(PairedDevice.self, from: JSONEncoder().encode(PairedDevice(host: "h", port: 1, fingerprint: Data([1]), token: "t", name: "n", service: "Pixel 7")))
+        #expect(again.service == "Pixel 7")
+    }
+}
+
 @Suite struct PathTests {
     @Test func everyPartIsEncodedAndSlashesStay() {
         #expect(URLSessionTransport.encoded("/files/Songs/Où sont+ils/a b.txt") == "/files/Songs/O%C3%B9%20sont%2Bils/a%20b.txt")

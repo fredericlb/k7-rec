@@ -77,8 +77,9 @@ public struct URLSessionTransport: PushTransport {
 
     private func wrap<T>(_ work: () async throws -> T) async throws -> T {
         do { return try await work() } catch let e as URLError {
-            if e.code == .cancelled || e.code == .serverCertificateUntrusted || e.code == .secureConnectionFailed { throw PushError.wrongCertificate }
-            throw PushError.notReachable(e.localizedDescription)
+            // The pin delegate cancels a challenge whose certificate is not the pinned one; any other failure is the network's.
+            if e.code == .cancelled || e.code == .serverCertificateUntrusted { throw PushError.wrongCertificate }
+            throw PushError.notReachable("The phone could not be reached. Is its Receive screen open? (\(e.localizedDescription))")
         }
     }
 

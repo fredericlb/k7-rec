@@ -16,6 +16,9 @@ enum DebugLaunch {
     static let freshLibrary = defaults.bool(forKey: "FreshLibrary")
     /// UI tests never reach lrclib.net.
     static let noLyricsLookup = defaults.bool(forKey: "NoLyricsLookup")
+    /// The Send to Android card opens with this code and address typed, since a simulator cannot be typed into.
+    static let pushCode = defaults.string(forKey: "PushCode") ?? ""
+    static let pushAddress = defaults.string(forKey: "PushAddress") ?? ""
     #else
     static let openFirst = false
     static let tab: SongTab? = nil
@@ -25,5 +28,7 @@ enum DebugLaunch {
     static let recorder = false
     static let freshLibrary = false
     static let noLyricsLookup = false
+    static let pushCode = ""
+    static let pushAddress = ""
     #endif
 }

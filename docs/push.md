@@ -5,6 +5,9 @@ Android side is the server; this page is the protocol both sides keep.
 
 ## Choices
 
+- **Android keeps its port between Receive sessions** (saved the first time, replaced only when taken), and the
+  iPhone keeps the host and port it paired on. A phone paired through Bonjour is also kept by its service name, and
+  its address is looked up again at each send; one typed by hand keeps the address typed.
 - **HTTPS only, one self-signed certificate per Android install.** Its SHA-256 fingerprint (of the DER
   certificate) is what the iPhone pins; no other check is made of the name or the chain.
 - **Discovery is Bonjour**: the service type `_k7rec._tcp`, the instance named for the device, TXT `fp` the first
@@ -65,6 +68,12 @@ Code `123456` and the fingerprint bytes `00 01 02 ... 1f` give the proof
 The certificate is made by the Android keystore, which keeps its key (EC P-256). The key allows the `NONE`
 digest as well as SHA-2, because the TLS stack hands the keystore a finished digest to sign and a key limited to
 SHA-2 refuses it: the handshake then fails with `INCOMPATIBLE_DIGEST`.
+
+## What the iPhone says when it fails
+
+A pin that does not match (the delegate cancels the challenge) is "not the phone that was paired"; a connection that
+cannot be made is "could not be reached, is its Receive screen open?"; a token the phone no longer knows forgets the
+pairing and asks to pair again. Mixing the first two up sends a person to repair a pairing that is fine.
 
 ## Only a device can verify
 

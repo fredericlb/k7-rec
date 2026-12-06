@@ -57,6 +57,7 @@ final class AndroidPush {
     init(secrets: SecretStore = MemorySecrets(), root: URL = FileManager.default.temporaryDirectory,
          records: @escaping @Sendable () async throws -> [String: Data] = { throw PushFailure.libraryNotOpen }) {
         (self.secrets, self.root, self.records) = (secrets, root, records)
+        (code, address) = (DebugLaunch.pushCode, DebugLaunch.pushAddress)
         paired = secrets.secret(for: Self.key).flatMap { $0.data(using: .utf8) }.flatMap { try? JSONDecoder().decode(PairedDevice.self, from: $0) }
     }
 
@@ -88,7 +89,7 @@ final class AndroidPush {
     func pair(_ phone: FoundPhone) async {
         await run("Pairing") {
             let (host, port) = try await Self.resolve(phone.endpoint)
-            try await self.finishPairing(host: host, port: port, name: phone.name)
+            try await self.finishPairing(host: host, port: port, name: phone.name, service: phone.name)
         }
     }
 
@@ -103,10 +104,10 @@ final class AndroidPush {
         }
     }
 
-    private func finishPairing(host: String, port: Int, name: String) async throws {
+    private func finishPairing(host: String, port: Int, name: String, service: String? = nil) async throws {
         let digits = code.filter(\.isNumber)
         guard digits.count == 6 else { throw PushError.notReachable("Type the 6 digits the phone shows.") }
-        let device = try await Pairing.pair(host: host, port: port, code: digits, name: name)
+        let device = try await Pairing.pair(host: host, port: port, code: digits, name: name, service: service)
         if let data = try? JSONEncoder().encode(device) { secrets.set(String(decoding: data, as: UTF8.self), for: Self.key) }
         paired = device
         code = ""
@@ -123,8 +124,14 @@ final class AndroidPush {
     // MARK: sending
 
     func send() async {
-        guard let device = paired else { return }
+        guard var device = paired else { return }
         await run("Sending") {
+            // A phone found by Bonjour may have another address now; one not in sight keeps the saved one.
+            if let name = device.service, let phone = self.found.first(where: { $0.name == name }),
+               let (host, port) = try? await Self.resolve(phone.endpoint) {
+                device.host = host
+                device.port = port
+            }
             let rows = try await self.records()
             let root = self.root, cache = self.cache
             let scan = try await Task.detached { try LibraryScan.scan(root: root, cache: cache) }.value
@@ -134,7 +141,7 @@ final class AndroidPush {
                 Task { @MainActor in self.status = Self.describe(p) }
             }
             var text = "Sent \(result.recordsSent) records and \(result.filesSent) files."
-            if result.removedRecords + result.removedFiles > 0 { text += " Removed \(result.removedRecords + result.removedFiles) the phone no longer needs." }
+            if result.removedRecords + result.removedFiles > 0 { text += " The phone dropped \(result.removedRecords + result.removedFiles) it no longer needs." }
             if scan.notDownloaded > 0 { text += " \(scan.notDownloaded) files still in iCloud were left out." }
             self.status = text
         }

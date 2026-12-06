@@ -8,9 +8,11 @@ public struct PairedDevice: Codable, Equatable, Sendable {
     public var fingerprint: Data
     public var token: String
     public var name: String
+    /// The Bonjour name the phone was found under, when it was; its address is then looked up again at each send.
+    public var service: String?
 
-    public init(host: String, port: Int, fingerprint: Data, token: String, name: String) {
-        (self.host, self.port, self.fingerprint, self.token, self.name) = (host, port, fingerprint, token, name)
+    public init(host: String, port: Int, fingerprint: Data, token: String, name: String, service: String? = nil) {
+        (self.host, self.port, self.fingerprint, self.token, self.name, self.service) = (host, port, fingerprint, token, name, service)
     }
 
     public var transport: URLSessionTransport {
@@ -19,7 +21,7 @@ public struct PairedDevice: Codable, Equatable, Sendable {
 }
 
 public enum Pairing {
-    public static func pair(host: String, port: Int, code: String, name: String) async throws -> PairedDevice {
+    public static func pair(host: String, port: Int, code: String, name: String, service: String? = nil) async throws -> PairedDevice {
         let capture = URLSessionTransport(host: host, port: port, pinned: nil, token: nil)
         // Any request shows the certificate; the answer (a 401) is not used.
         _ = try await capture.get("/manifest")
@@ -31,6 +33,6 @@ public enum Pairing {
         guard reply.status == 200 else { throw reply.status == 401 ? PushError.unauthorized : PushError.refused(status: reply.status, what: "pair") }
         guard let json = (try? JSONSerialization.jsonObject(with: reply.body)) as? [String: Any], let token = json["token"] as? String
         else { throw PushError.badAnswer }
-        return PairedDevice(host: host, port: port, fingerprint: fingerprint, token: token, name: name)
+        return PairedDevice(host: host, port: port, fingerprint: fingerprint, token: token, name: name, service: service)
     }
 }
