@@ -32,6 +32,13 @@ struct RootView: View {
                     .accessibilityHidden(t != tab)
             }
         }
+        .overlay(alignment: .top) {
+            if let text = model.remote?.shownBanner {
+                Label(text, systemImage: "dot.radiowaves.left.and.right").font(.footnote.weight(.semibold)).foregroundStyle(k7.onAccent)
+                    .padding(.horizontal, 14).padding(.vertical, 8).background(k7.record, in: Capsule()).padding(.top, 6)
+                    .accessibilityElement(children: .combine)
+            }
+        }
         .background(TopGap(points: metrics.top))
         .safeAreaInset(edge: .bottom) { TabBar(tab: tab, pick: pick).padding(.top, 8).padding(.bottom, metrics.wide ? 16 : 0) }
         .background(Backdrop())

@@ -42,9 +42,10 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_k7rec._tcp</string>
+		<string>_k7remote._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>K7 REC connects to your file server to import audio files, and sends your library to your Android phone.</string>
+	<string>K7 REC connects to your file server to import audio files, sends your library to your Android phone, and lets a phone you paired start and stop a recording.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>K7 REC records your takes with the microphone.</string>
 	<key>NSUbiquitousContainers</key>

@@ -13,11 +13,11 @@ struct SettingsScreen: View {
                 if metrics.wide {
                     HStack(alignment: .top, spacing: K7Space.s24) {
                         VStack(spacing: K7Space.s24) { playing; recording; icloud; about }
-                        VStack(spacing: K7Space.s24) { server; AndroidPushCard() }
+                        VStack(spacing: K7Space.s24) { server; AndroidPushCard(); RemoteCard() }
                     }
                     .padding(.horizontal, metrics.margin).padding(.top, 8)
                 } else {
-                    VStack(spacing: K7Space.s24) { playing; recording; server; AndroidPushCard(); icloud; about }
+                    VStack(spacing: K7Space.s24) { playing; recording; server; AndroidPushCard(); RemoteCard(); icloud; about }
                         .padding(.horizontal, metrics.margin).padding(.top, 8)
                 }
             }

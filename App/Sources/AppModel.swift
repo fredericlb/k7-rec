@@ -46,6 +46,8 @@ final class AppModel {
     @ObservationIgnored var sync: SyncDriver?
     /// The push to the user's Android phone; it refuses to send until the library is open (docs/push.md).
     var androidPush = AndroidPush()
+    /// The server a phone drives a recording through; nil until the live model makes it (docs/remote.md).
+    var remote: RemoteServer?
 
     init(
         library: SongLibrary? = nil,
@@ -106,6 +108,7 @@ final class AppModel {
             model.androidPush = AndroidPush(secrets: KeychainStore(), root: paths.songs.deletingLastPathComponent(), records: { try await driver.snapshot() })
             (model.recorder as? StoreTakeRecorder)?.onDeleted = { driver.deleted(takeID: $0) }
         }
+        model.remote = RemoteServer(model: model)
         return model
     }
 
@@ -118,7 +121,8 @@ final class AppModel {
     }
 
     /// Ends the take and, once it is saved, closes the panel and opens the take's page.
-    func stopTake() async {
+    @discardableResult
+    func stopTake() async -> String? {
         stopListening()
         let saved = await recorder.stop()
         recording = false
@@ -129,6 +133,7 @@ final class AppModel {
             recorderOpen = false
             stoppedTake = saved
         }
+        return saved
     }
 
     func resumeTake() async {

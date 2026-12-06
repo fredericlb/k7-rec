@@ -26,6 +26,13 @@ sockets, the Keychain and the real recorder behind it.
 - **State flows as server-sent events** (`text/event-stream`), read line by line with the platform's
   `HttpsURLConnection`, no library: the first event arrived in 80 ms and one came every 100 ms. A state is sent when it
   differs from the last one sent, and a comment (`:`) every 15 seconds on a quiet link.
+- **The identity is made once and kept**: the key and the certificate stay in the Keychain, readable after the first
+  unlock so a locked K7 still answers a phone that reconnects, and the same bytes serve every launch. The listener
+  keeps its port between launches, as Android's receiver does, and the controllers' token hashes sit in the Keychain,
+  so a phone paired once stays paired across restarts of the app.
+- **The switch is off by default and remembered.** While it is on, the app keeps the display awake and the code is
+  shown in Settings; the microphone's permission is the K7's own and its prompt appears on the K7 the first time a
+  take is started, which only a person at the K7 can answer.
 - **Orders are `POST` calls**, one connection each, with a JSON body of a few bytes (64 KB at most; no chunked body).
 
 ## Routes
@@ -62,9 +69,18 @@ has found, `controller` the name of the phone that started the running take, and
 The take's file and records reach the phone by the library's own channel (`docs/push.md`), not by this one; listening
 to the input live is not offered; the metronome and the detection of moments are for the K7's own screen.
 
+## What a run of the real app showed
+
+On the iPad simulator, driven by a script that speaks the protocol: pairing by the code and fingerprint, the 401s of a
+missing and a wrong token, the song list, a take started for a song (the banner "Recording started from <name>" on
+the K7, the rec button tinted by the level, elapsed time and level moving, 150 live samples), a second start refused
+with 409, pause and resume, an event stream at 10 events a second, and a stop that returned the saved take's id and
+opened its page on the K7. A restart of the app kept the switch, the port, the certificate and the paired phone.
+The stop's id comes back from the stop itself: the Takes tab clears the app's "stopped take" as soon as it has opened it.
+
 ## Only a device can verify
 
-- The Local Network prompt on the iPhone, Bonjour across a real router, and the data-protection Keychain on a phone (the
-  certificate and key were made and used with the macOS Keychain, and the K7 app's own is not tried yet).
-- A key and certificate kept across launches, Mac Catalyst, and a client whose pinned fingerprint is wrong.
+- The Local Network prompt on an iPhone, Bonjour across a real router, and the Keychain of a real phone with the screen
+  locked (the simulator's was used).
+- Mac Catalyst, and an Android client that pins the fingerprint (the script did not pin).
 - A take that goes on with the K7's screen locked, and a call that interrupts it, with the phone watching.
