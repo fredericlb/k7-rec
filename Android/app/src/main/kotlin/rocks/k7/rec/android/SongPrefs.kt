@@ -13,6 +13,11 @@ class SongPrefs(context: Context) {
         prefs.edit().putInt("transpose.$songId", fold(semitones)).apply()
     }
 
+    /** Guitar or piano over the diagrams: the reader's choice, kept for every song. */
+    var piano: Boolean
+        get() = prefs.getBoolean("piano", false)
+        set(v) { prefs.edit().putBoolean("piano", v).apply() }
+
     companion object {
         fun fold(semitones: Int): Int = ((semitones + 5).mod(12)) - 5
     }

@@ -99,3 +99,41 @@ class SongAudio(
         playing = false
     }
 }
+
+/** One take's playback: play, pause, seek, and a span played in a loop; the file is a take of the iPhone's. */
+class TakeAudio(file: java.io.File) {
+    private val player = FilePlayback(file)
+    var playing by mutableStateOf(false)
+        private set
+    var positionMs by mutableIntStateOf(0)
+        private set
+    val durationMs get() = player.durationMs
+
+    /** The span playing in a loop, in ms, or null when the whole take plays. */
+    var span by mutableStateOf<IntRange?>(null)
+        private set
+
+    fun toggle() {
+        if (player.isPlaying) player.pause() else { span = null; player.play() }
+        refresh()
+    }
+
+    fun seek(ms: Int) { player.seek(ms); refresh() }
+
+    /** A highlight plays from its start and again, until paused; a tap on the one playing pauses it. */
+    fun toggleSpan(startMs: Int, endMs: Int) {
+        if (player.isPlaying && span == startMs..endMs) { player.pause(); refresh(); return }
+        span = startMs..endMs
+        player.seek(startMs)
+        player.play()
+        refresh()
+    }
+
+    fun refresh() {
+        span?.let { if (player.isPlaying && player.positionMs >= it.last) player.seek(it.first) }
+        positionMs = player.positionMs
+        playing = player.isPlaying
+    }
+
+    fun release() = player.release()
+}

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -53,6 +54,10 @@ fun SongScreen(model: LibraryModel, song: Song, onBack: () -> Unit) {
     var picked by rememberSaveable(song.id) { mutableStateOf<String?>(null) }
     val current = SongTab.entries.firstOrNull { it.name == picked } ?: ordered.first()
 
+    // On the piano a capo moves the chords instead of being named: they read in the key the recording sounds in.
+    val shown = semitones + if (model.piano) song.capo else 0
+    val diagramChords = remember(texts, shown) { SongText.diagramChords(texts.chords, texts.lyrics, shown) }
+    var chordOpen by remember { mutableStateOf<String?>(null) }
     // The text the song follows: the chords when that tab is open, else the lyrics (docs/app.md).
     val followed = if (current == SongTab.Chords) texts.chords else texts.lyrics
     val timings = remember(followed) { LyricsTiming.byLine(followed) }
@@ -80,13 +85,22 @@ fun SongScreen(model: LibraryModel, song: Song, onBack: () -> Unit) {
                     model.prefs.setTranspose(song.id, semitones)
                     audio.setSemitones(semitones)
                 }
-                // The text is written for the hand on the capo, so the note stays whatever the shift.
-                if (song.capo > 0) Text("Capo ${song.capo}", color = K7.accentSoft)
+                // The text is written for the hand on the capo, so the note stays whatever the shift; the piano has none.
+                if (song.capo > 0 && (current == SongTab.Tab || !model.piano)) Text("Capo ${song.capo}", color = K7.accentSoft)
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (current) {
-                SongTab.Chords -> if (texts.hasChords) ChordsView(texts.chords, semitones, active, seekToLine) else Empty("No chords for this song.")
+                SongTab.Chords -> if (texts.hasChords) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                    // A wide screen keeps every chord's shape in a column; a narrow one opens a chord's shape when it is tapped.
+                    val wide = maxWidth >= 600.dp && diagramChords.isNotEmpty()
+                    Row(Modifier.fillMaxSize()) {
+                        Box(Modifier.weight(1f)) {
+                            ChordsView(texts.chords, shown, active, seekToLine, onChord = if (wide || diagramChords.isEmpty()) null else ({ chordOpen = it }))
+                        }
+                        if (wide) DiagramColumn(diagramChords, model.piano, model.diagrams, model::choosePiano, Modifier.width(176.dp).padding(end = 16.dp))
+                    }
+                } else Empty("No chords for this song.")
                 SongTab.Lyrics -> if (texts.hasLyrics) LyricsView(texts.lyrics, active, seekToLine) else Empty("No lyrics for this song.")
                 SongTab.Sheets -> if (sheets.isNotEmpty()) SheetsView(sheets) { model.songFile(it.path) } else Empty("No sheets for this song.")
                 SongTab.Tab -> if (texts.hasTabs) TabView(texts.tabs) else Empty("No tab for this song.")
@@ -95,6 +109,14 @@ fun SongScreen(model: LibraryModel, song: Song, onBack: () -> Unit) {
         if (audio.available) PlayBar(audio, onStems = if (audio.hasInstrumental || audio.hasStems) ({ stemsOpen = true }) else null)
     }
     if (stemsOpen) StemsSheet(audio) { stemsOpen = false }
+    chordOpen?.let { symbol ->
+        androidx.compose.ui.window.Dialog(onDismissRequest = { chordOpen = null }) {
+            Column(Modifier.clip(RoundedCornerShape(24.dp)).background(K7.surfaceSolid).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                InstrumentSwitch(model.piano, model::choosePiano)
+                DiagramCard(symbol, model.piano, model.diagrams, cell = 120)
+            }
+        }
+    }
 }
 
 @Composable

@@ -30,16 +30,16 @@ android {
 
 kotlin { jvmToolchain(21) }
 
-// The score page and Verovio are the iOS app's own files, copied into the assets at build time, never twice in the repo.
-val scoreAssets = layout.buildDirectory.dir("generated/score-assets")
-val copyScoreAssets by tasks.registering(Copy::class) {
-    from(rootProject.projectDir.resolve("../App/Resources/Score")) {
-        include("score.html", "score.js", "verovio-toolkit-wasm.js", "LICENSE-verovio.txt")
-    }
-    into(scoreAssets.map { it.dir("score") })
+// The score page, Verovio and the chords data are the iOS app's own files, copied into the assets at build time.
+val sharedAssets = layout.buildDirectory.dir("generated/shared-assets")
+val copySharedAssets by tasks.registering(Copy::class) {
+    val ios = rootProject.projectDir.resolve("../App/Resources")
+    from(ios.resolve("Score")) { include("score.html", "score.js", "verovio-toolkit-wasm.js", "LICENSE-verovio.txt"); into("score") }
+    from(ios.resolve("ChordsDB")) { include("guitar.json", "LICENSE-chords-db.txt"); into("chordsdb") }
+    into(sharedAssets)
 }
-android.sourceSets.getByName("main").assets.srcDir(scoreAssets)
-tasks.matching { it.name.matches(Regex("merge.*Assets")) }.configureEach { dependsOn(copyScoreAssets) }
+android.sourceSets.getByName("main").assets.srcDir(sharedAssets)
+tasks.matching { it.name.matches(Regex("merge.*Assets")) }.configureEach { dependsOn(copySharedAssets) }
 
 dependencies {
     implementation(project(":store"))

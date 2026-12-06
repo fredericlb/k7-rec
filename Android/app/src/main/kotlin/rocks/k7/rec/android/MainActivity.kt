@@ -15,6 +15,8 @@ import androidx.compose.runtime.setValue
 import rocks.k7.rec.android.ui.K7Theme
 import rocks.k7.rec.android.ui.ReceiveScreen
 import rocks.k7.rec.android.ui.SongScreen
+import rocks.k7.rec.android.ui.TakeScreen
+import rocks.k7.rec.android.ui.TakesScreen
 import rocks.k7.rec.android.ui.SongsScreen
 
 class MainActivity : ComponentActivity() {
@@ -29,14 +31,17 @@ class MainActivity : ComponentActivity() {
         DebugSeed.run(model)
         setContent {
             K7Theme {
-                var open by rememberSaveable { mutableStateOf<String?>(null) }
-                var receiving by rememberSaveable { mutableStateOf(false) }
-                val song = open?.let { model.mirror.song(it) }
-                BackHandler(enabled = song != null || receiving) { if (receiving) receiving = false else open = null }
+                // One place says where the reader is: songs, takes, receive, "song:<id>" or "take:<id>".
+                var at by rememberSaveable { mutableStateOf("songs") }
+                val song = if (at.startsWith("song:")) model.mirror.song(at.removePrefix("song:")) else null
+                val take = if (at.startsWith("take:")) model.mirror.takes().firstOrNull { it.id == at.removePrefix("take:") } else null
+                BackHandler(enabled = at != "songs") { at = if (take != null) "takes" else "songs" }
                 when {
-                    receiving -> ReceiveScreen(receiver) { receiving = false }
-                    song == null -> SongsScreen(model.songs, onReceive = { receiving = true }) { open = it.id }
-                    else -> SongScreen(model, song) { open = null }
+                    at == "receive" -> ReceiveScreen(receiver) { at = "songs" }
+                    take != null -> TakeScreen(model, take) { at = "takes" }
+                    at == "takes" -> TakesScreen(model, onOpen = { at = "take:${it.id}" }) { at = "songs" }
+                    song != null -> SongScreen(model, song) { at = "songs" }
+                    else -> SongsScreen(model.songs, onTakes = { at = "takes" }, onReceive = { at = "receive" }) { at = "song:${it.id}" }
                 }
             }
         }

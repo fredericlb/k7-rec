@@ -18,10 +18,22 @@ data class SongTexts(val chords: String, val lyrics: String, val tabs: String) {
     val hasTabs get() = tabs.isNotBlank()
 }
 
-class LibraryModel(context: Context, db: DocStore = SqliteDocStore(context)) {
+class LibraryModel(private val context: Context, db: DocStore = SqliteDocStore(context)) {
     val mirror = Mirror(db)
     val files = LibraryFiles(java.io.File(context.filesDir, "library"))
     val prefs = SongPrefs(context)
+    /** Guitar or piano; on the piano a capo moves the chords instead of being named (docs/app.md). */
+    var piano by mutableStateOf(prefs.piano)
+        private set
+
+    fun choosePiano(on: Boolean) { piano = on; prefs.piano = on }
+
+    /** The guitar fingerings of the chords-db data, read once from the assets. */
+    val diagrams: rocks.k7.rec.text.ChordDiagrams by lazy {
+        val text = runCatching { context.assets.open("chordsdb/guitar.json").bufferedReader().readText() }.getOrNull()
+        rocks.k7.rec.text.ChordDiagrams.from(text?.let { runCatching { rocks.k7.rec.store.Json.parse(it) }.getOrNull() })
+    }
+
     var songs by mutableStateOf(mirror.songs())
         private set
 

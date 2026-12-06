@@ -27,10 +27,11 @@ import androidx.compose.ui.unit.dp
 import rocks.k7.rec.store.Song
 
 @Composable
-fun SongsScreen(songs: List<Song>, onReceive: () -> Unit, onOpen: (Song) -> Unit) {
+fun SongsScreen(songs: List<Song>, onTakes: () -> Unit, onReceive: () -> Unit, onOpen: (Song) -> Unit) {
     Column(Modifier.fillMaxSize().background(K7.ground).safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Songs", color = K7.text, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+            Text("Takes", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onTakes).padding(8.dp))
             Text("Receive", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onReceive).padding(8.dp))
         }
         if (songs.isEmpty()) {

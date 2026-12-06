@@ -50,7 +50,20 @@ It does not record, edit or import, and it has no account, no cloud and no serve
   read at 2048 pixels at most), a PDF (`PdfRenderer`, one page open at a time, a column fitted to the width, the zoom
   steps widen it), or a score with its part menu, shift of up to 12 semitones either way and zoom. A sheet whose
   file has not arrived is shown as pending.
-- **Chord diagrams** wait; the guitar chart data is the iOS app's.
+- **Chord diagrams are the iPhone's, with the same data.** The guitar fingerings are `App/Resources/ChordsDB/guitar.json`,
+  copied into the assets at build time; the lookup (`ChordDiagrams`, ported with its rules: exact quality, slash form,
+  bare triad) and the piano voicings are pure Kotlin with tests. A screen 600 dp wide or more keeps every chord of
+  the song in a column at the right of the chords; a narrower one makes each chord in the sheet a link that opens
+  its diagram in a dialog, the chord line staying one `Text` so the columns stay put. Guitar or piano is the
+  reader's, kept for every song; on the piano a capo moves the chords up by its frets instead of being named.
+
+## Takes
+
+- **Takes are listed newest first and open to their waveform, highlights and markers**, all read only: Android does
+  not record, rename, delete, detect or add a marker. A take plays through the same `MediaPlayer` as a song; a
+  highlight plays from its start in a loop until it is tapped again, a marker seeks, a tap or a drag on the waveform
+  seeks. An unnamed highlight reads "Highlight m:ss" and an unnamed marker "Marker", as on the iPhone.
+- **A take has no song screen of its own here**: it is reached from the Takes list, not from the song it belongs to.
 
 ## Playing a song
 

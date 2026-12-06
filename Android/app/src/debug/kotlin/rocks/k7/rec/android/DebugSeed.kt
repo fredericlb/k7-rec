@@ -67,6 +67,27 @@ object DebugSeed {
         return java.io.ByteArrayOutputStream().also { doc.writeTo(it); doc.close() }.toByteArray()
     }
 
+    /** A 20 s mono tone, so a take can play with no recording behind it. */
+    private fun sampleWav(): ByteArray {
+        val rate = 8000
+        val n = rate * 20
+        val out = java.io.ByteArrayOutputStream()
+        fun le(v: Int, bytes: Int) { for (i in 0 until bytes) out.write((v shr (8 * i)) and 0xFF) }
+        out.write("RIFF".toByteArray()); le(36 + n * 2, 4); out.write("WAVEfmt ".toByteArray()); le(16, 4); le(1, 2); le(1, 2)
+        le(rate, 4); le(rate * 2, 4); le(2, 2); le(16, 2); out.write("data".toByteArray()); le(n * 2, 4)
+        for (i in 0 until n) le((6000 * Math.sin(2 * Math.PI * 330 * i / rate)).toInt(), 2)
+        return out.toByteArray()
+    }
+
+    private fun seedTake(model: LibraryModel) {
+        model.files.write("Takes/take1.wav", sampleWav())
+        val envelope = (0 until 200).joinToString(",") { "%.2f".format(0.15 + 0.8 * Math.abs(Math.sin(it / 9.0)) * (if (it in 60..120) 1.0 else 0.5)) }
+        val record = """{"take":{"id":"t1","songId":"s1","title":"Rehearsal","createdAt":1764000000,"duration":20,"envelope":[$envelope],"audioPath":"take1.wav"},""" +
+            """"moments":[{"id":"m1","recordingPath":"take1.wav","startSec":6,"endSec":10,"text":"Chorus"},{"id":"m2","recordingPath":"take1.wav","startSec":13,"endSec":16,"text":""}],""" +
+            """"markers":[{"id":"k1","recordingPath":"take1.wav","momentId":"","atSec":3,"comment":"Count in"},{"id":"k2","recordingPath":"take1.wav","momentId":"","atSec":17,"comment":""}]}"""
+        model.mirror.apply("take-t1.json", record.toByteArray())
+    }
+
     fun run(model: LibraryModel) {
         if (model.mirror.songs().isNotEmpty()) return
         model.files.write("Songs/sinnerman 1a2b3c4d/chords.txt", chords.toByteArray())
@@ -81,6 +102,7 @@ object DebugSeed {
             """"files":[${file("f1", "chords", "chords.txt", 0)},${file("f2", "lyrics", "lyrics.txt", 1)},${file("f3", "tabs", "tabs.txt", 2)},${file("f7", "audio", "original.m4a", 6)},""" +
             """${file("f4", "sheet", "line.musicxml", 3, "sheets/")},${file("f5", "sheet", "picture.png", 4, "sheets/")},${file("f6", "sheet", "pages.pdf", 5, "sheets/")}]}"""
         model.mirror.apply("song-s1.json", record.toByteArray())
+        seedTake(model)
         model.reload()
     }
 }
