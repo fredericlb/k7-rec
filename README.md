@@ -8,8 +8,9 @@ folder or an audio file), and an FTPS or SFTP server.
 ```
 App/        the app: project.yml (XcodeGen), SwiftUI sources, tests
 Packages/   RehearsalText (chords, lyrics, tablature), RehearsalAudio (recorder, player, moments),
-            RehearsalStore (SQLite documents, song folders), RehearsalStems (stem separation and a mixing player), RehearsalFTP (an FTPS client), RehearsalSFTP (an SFTP client over Citadel)
-docs/       one page per zone: app, audio, stems, store, text, sync, server, mac, score — choices, not mechanism
+            RehearsalStore (SQLite documents, song folders), RehearsalStems (stem separation and a mixing player), RehearsalFTP (an FTPS client), RehearsalSFTP (an SFTP client over Citadel), RehearsalPush (the push to an Android phone)
+Android/    the read-only Android reader (docs/android.md): Gradle, Kotlin, Compose; `./gradlew test` for text and store
+docs/       one page per zone: app, audio, stems, store, text, sync, server, mac, score, android, push — choices, not mechanism
 ```
 
 ## Build

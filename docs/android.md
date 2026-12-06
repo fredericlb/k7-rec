@@ -1,0 +1,72 @@
+# The Android app
+
+`Android/` is a read-only reader of the iPhone's library: songs with chords, lyrics, tabs, sheets, scores and stems.
+It does not record, edit or import, and it has no account, no cloud and no server of ours.
+
+## Choices
+
+- **Native Kotlin, Jetpack Compose, Material 3 with the K7 tokens** (dark only, as on iOS). The Swift packages are
+  not shared: `RehearsalText` (chords, lyrics, LRC, tablature) is ported to Kotlin with its Swift tests ported
+  beside it, so both platforms read a file the same way. minSdk 26, Kotlin 2 and Gradle with a version catalog.
+- **The iPhone is the only writer.** The Android database is a mirror rebuilt from the records the iPhone sends,
+  so there is no conflict to resolve and no three-way comparison: a record is replaced when its hash differs.
+  What the user sets on Android alone (transposition, the guitar or piano switch) is a view setting kept on the
+  device and never sent back.
+- **Data is the iOS wire model.** A song record is `SongRecord` and a take record is `TakeRecord` of
+  `LibrarySync`, as JSON, with the same zero-value decoding (a missing field reads as its zero). Paths in rows are
+  relative to the library root, which on Android is the app's private files folder.
+- **Three modules.** `text` and `store` are plain Kotlin on the JVM, so their tests run in seconds with
+  `./gradlew test` and no device; `app` is the Android application over them. The store reaches SQLite only
+  through the `DocStore` interface, which has a fake in memory for the tests.
+- **Storage is the platform's SQLite**, one `docs` table keyed by `(coll, id)` holding JSON, like the iOS store.
+  No Room: the table has one shape and the store's design is already a document store.
+- **JSON is a codec of our own** (`Json.kt`, parse and write with sorted keys), since `org.json` is not on the
+  JVM and a library for it would be the one third-party dependency of the store. A field that is missing or of
+  another type reads as its zero, as on iOS.
+- **Scores are Verovio's JavaScript build in a WebView**, the bundle iOS ships (`App/Resources/Score`), fed the
+  MusicXML. Playback is the MIDI Verovio exports, played by the platform's own synth; the SONiVOX bank is not
+  bundled. The hazard is the synth's quality, which differs per vendor.
+- **Stems are mixed by one `AudioTrack`.** The stems are decoded with `MediaCodec` and summed in code, so they
+  start and stay together; N players would drift. Separation is not on Android: the stems are files the iPhone sends.
+- **Songs' audio, sheets and takes play through Media3** (an AndroidX library; see the library list below).
+
+## Reading a song
+
+- **The views are the iOS ones over the same logic.** Chords (transposed, monospace, scrolled sideways, never
+  wrapped), Lyrics (the words, chords left out) and Tab (a `Canvas` staff on the ASCII's column grid, string
+  comments at the staff's right, the header folded behind "Show header"). The view switch lists those with
+  content first. `SongText` in the `text` module holds the logic the screens call, tested on the JVM.
+- **Transposition and the capo note are the reader's.** The shift is kept per song in `SharedPreferences`, folded
+  into -5...+6, and moves only what is read; the song's capo comes from its record and is shown, not edited.
+- **A file is read by its row's relative path** under the library root, and a path that climbs out of it names
+  nothing.
+- **Regexes run on two engines.** The JVM needs `UNICODE_CHARACTER_CLASS` for `\s`; Android's ICU engine is
+  Unicode-aware already and throws on that flag, so `rx` tries the flag and falls back. A pattern that works in
+  the JVM tests can still fail on the phone, so the screens are checked on an emulator too.
+- **Chord diagrams, following the sung line and sheets** wait for the audio player and the sheet viewer.
+
+## Sync: Android serves, the iPhone pushes
+
+The protocol, the pairing and the push order are in `docs/push.md`. What the Android app decides:
+
+- **Android listens only while the Receive screen is open**, and that screen keeps the display on: Android stops a
+  sleeping phone's network and background servers, which is the cost of this direction. A foreground service
+  would lift it and is not built.
+- **The `sync` module is plain Kotlin on the JVM** (an HTTP/1.1 server over any `ServerSocket`, the pairing, the
+  service), tested over a real loopback socket. TLS, Bonjour (`NsdManager`) and the keystore certificate are
+  the app's, and are checked on an emulator.
+- **The mirror applies by hash and removes only at a commit**, as `docs/push.md` says; a song shows once its
+  record and its texts are in, and its audio, sheets and stems appear as they land.
+
+## Libraries to approve
+
+Besides the platform: AndroidX Compose and Lifecycle, and Media3 (Google, Apache-2.0). Strengths: first-party,
+maintained with the OS. Weakness: large, and versions move fast. Nothing else: the server is
+a small HTTPS handler on `SSLServerSocket`, JSON is our own codec, QR codes are not used, and there is no YAML
+because the iPhone sends parsed records. JUnit 4 and `kotlin-test` are test-only.
+
+## Only a device can verify
+
+- Discovery and the push between a real iPhone and a real Android phone on the same Wi-Fi.
+- The synth's rendering of a score, and the Verovio WebView's speed on a low-end phone.
+- Gapless, aligned stem mixing on the phone's audio hardware.

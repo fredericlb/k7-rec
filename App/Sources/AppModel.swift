@@ -44,6 +44,8 @@ final class AppModel {
     var notice: String?
     @ObservationIgnored private let deactivate: () -> Void
     @ObservationIgnored var sync: SyncDriver?
+    /// The push to the user's Android phone; it refuses to send until the library is open (docs/push.md).
+    var androidPush = AndroidPush()
 
     init(
         library: SongLibrary? = nil,
@@ -101,6 +103,7 @@ final class AppModel {
         if opened {
             let driver = SyncDriver(store: store, paths: paths)
             model.sync = driver
+            model.androidPush = AndroidPush(secrets: KeychainStore(), root: paths.songs.deletingLastPathComponent(), records: { try await driver.snapshot() })
             (model.recorder as? StoreTakeRecorder)?.onDeleted = { driver.deleted(takeID: $0) }
         }
         return model

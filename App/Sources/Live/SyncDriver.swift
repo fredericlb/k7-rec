@@ -51,6 +51,9 @@ final class SyncDriver {
         }
     }
 
+    /// Every record the rows make now, by file name: what a push to the Android phone sends.
+    func snapshot() async throws -> [String: Data] { try await sync.snapshot() }
+
     /// A take the user deleted here: the other devices are told, then a pass runs.
     func deleted(takeID: String) {
         sync.markDeleted("take-\(takeID).json")

@@ -19,6 +19,7 @@ packages:
   RehearsalStems: {path: ../Packages/RehearsalStems}
   RehearsalFTP: {path: ../Packages/RehearsalFTP}
   RehearsalSFTP: {path: ../Packages/RehearsalSFTP}
+  RehearsalPush: {path: ../Packages/RehearsalPush}
 targets:
   K7Rec:
     type: application
@@ -34,6 +35,7 @@ targets:
       - package: RehearsalStems
       - package: RehearsalFTP
       - package: RehearsalSFTP
+      - package: RehearsalPush
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: rocks.k7.rec
@@ -88,7 +90,8 @@ targets:
             LSHandlerRank: Alternate
             LSItemContentTypes: [public.audio]
         LSSupportsOpeningDocumentsInPlace: true
-        NSLocalNetworkUsageDescription: K7 REC connects to your file server to import audio files.
+        NSLocalNetworkUsageDescription: K7 REC connects to your file server to import audio files, and sends your library to your Android phone.
+        NSBonjourServices: [_k7rec._tcp]
         NSMicrophoneUsageDescription: K7 REC records your takes with the microphone.
         ITSAppUsesNonExemptEncryption: false
   K7RecTests:

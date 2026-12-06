@@ -1,0 +1,121 @@
+// SongScreen.kt: one song as a column of views: Chords, Lyrics, Tab, those with content first; read only.
+package rocks.k7.rec.android.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import rocks.k7.rec.android.LibraryModel
+import rocks.k7.rec.store.Song
+
+private enum class SongTab(val label: String) { Chords("Chords"), Lyrics("Lyrics"), Tab("Tab") }
+
+@Composable
+fun SongScreen(model: LibraryModel, song: Song, onBack: () -> Unit) {
+    val texts = remember(song.id) { model.texts(song.id) }
+    var semitones by remember(song.id) { mutableIntStateOf(model.prefs.transpose(song.id)) }
+    val has = mapOf(SongTab.Chords to texts.hasChords, SongTab.Lyrics to texts.hasLyrics, SongTab.Tab to texts.hasTabs)
+    // Tabs with content first, each group in its own order; the song opens on the first.
+    val ordered = SongTab.entries.sortedBy { if (has[it] == true) 0 else 1 }
+    var picked by rememberSaveable(song.id) { mutableStateOf<String?>(null) }
+    val current = SongTab.entries.firstOrNull { it.name == picked } ?: ordered.first()
+
+    Column(Modifier.fillMaxSize().background(K7.ground).safeDrawingPadding()) {
+        Row(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = K7.text) }
+            Column(Modifier.weight(1f)) {
+                Text(song.title.ifEmpty { "Untitled" }, color = K7.text, style = MaterialTheme.typography.titleLarge)
+                if (song.artist.isNotEmpty()) Text(song.artist, color = K7.textSecondary)
+            }
+        }
+        Segments(ordered.map { it.label to (has[it] == true) }, current.label) { label ->
+            picked = SongTab.entries.first { it.label == label }.name
+        }
+        if (current != SongTab.Lyrics) {
+            Row(
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (current == SongTab.Chords) Stepper(semitones) {
+                    semitones = rocks.k7.rec.android.SongPrefs.fold(it)
+                    model.prefs.setTranspose(song.id, semitones)
+                }
+                // The text is written for the hand on the capo, so the note stays whatever the shift.
+                if (song.capo > 0) Text("Capo ${song.capo}", color = K7.accentSoft)
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when (current) {
+                SongTab.Chords -> if (texts.hasChords) ChordsView(texts.chords, semitones) else Empty("No chords for this song.")
+                SongTab.Lyrics -> if (texts.hasLyrics) LyricsView(texts.lyrics) else Empty("No lyrics for this song.")
+                SongTab.Tab -> if (texts.hasTabs) TabView(texts.tabs) else Empty("No tab for this song.")
+            }
+        }
+    }
+}
+
+@Composable
+private fun Empty(message: String) {
+    Text(message, color = K7.textSecondary, modifier = Modifier.padding(16.dp))
+}
+
+@Composable
+private fun Segments(items: List<Pair<String, Boolean>>, selected: String, onPick: (String) -> Unit) {
+    Row(
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(K7.surfaceCard).padding(4.dp),
+    ) {
+        for ((label, filled) in items) {
+            val on = label == selected
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (on) K7.accent else androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable { onPick(label) }.padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, color = if (on) K7.onAccent else if (filled) K7.text else K7.textTertiary)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Stepper(value: Int, onChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        StepButton("−", "Down a semitone") { onChange(value - 1) }
+        Text(
+            if (value == 0) "Original key" else if (value > 0) "+$value" else "$value", color = K7.text,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
+        StepButton("+", "Up a semitone") { onChange(value + 1) }
+    }
+}
+
+@Composable
+private fun StepButton(glyph: String, description: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(K7.surfaceCard)) {
+        Text(glyph, color = K7.text, modifier = Modifier.padding(0.dp), style = MaterialTheme.typography.titleMedium)
+    }
+}

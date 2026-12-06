@@ -1,0 +1,19 @@
+// SongPrefs.kt: what the reader sets on this phone alone (transposition); never sent back, never a data edit.
+package rocks.k7.rec.android
+
+import android.content.Context
+
+class SongPrefs(context: Context) {
+    private val prefs = context.getSharedPreferences("song-prefs", Context.MODE_PRIVATE)
+
+    fun transpose(songId: String): Int = prefs.getInt("transpose.$songId", 0)
+
+    /** Folded into -5...+6, so the shift is half an octave at most. */
+    fun setTranspose(songId: String, semitones: Int) {
+        prefs.edit().putInt("transpose.$songId", fold(semitones)).apply()
+    }
+
+    companion object {
+        fun fold(semitones: Int): Int = ((semitones + 5).mod(12)) - 5
+    }
+}
