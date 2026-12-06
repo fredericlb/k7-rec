@@ -60,6 +60,18 @@ seconds of the take levelled 0 to 1 with `windowStart` the take time at its left
 has found, `controller` the name of the phone that started the running take, and `seq` the number of the event.
 `422 start_failed` carries the K7's own words (the microphone is refused, the input did not open).
 
+## When the link or the K7 misbehaves
+
+- **A take outlives its link.** Switching Remote control off, or a lost connection, closes the connections and nothing
+  else: the take goes on, and the phone, which retries every two seconds, reads the state again when the K7 answers (a
+  take of 47 seconds, cut after 10, was found at 0:47 and stopped from the phone). The listener keeps its port, so
+  the phone's saved address stays good; coming back to the front restarts a listener that iOS closed.
+- **The phone says what it last saw**, not what is now, while it is cut off, and grays its buttons.
+- **A refused microphone is the K7's words**: the phone shows "The microphone is not allowed." and the K7 shows its own
+  alert. The first take on a K7 may wait for a person to allow the microphone there, so an order may wait up to a minute.
+- **A stranger on the network cannot fill the K7**: at most sixteen connections, and a connection with no order and no
+  stream that is silent for 30 seconds is closed.
+
 ## What the person on the K7 sees
 
 - **Nothing starts in silence.** Every order is announced to the app with the phone's name before it runs, and the K7
@@ -105,4 +117,6 @@ pairing proof ran for real; a wrong fingerprint's refusal is covered by `docs/pu
   locked (the simulator's was used).
 - Mac Catalyst, and a real phone and K7 on one Wi-Fi (Bonjour discovery was not tried: the emulator and the simulator
   share no multicast).
-- A take that goes on with the K7's screen locked, and a call that interrupts it, with the phone watching.
+- A take that goes on with the K7's screen locked, and a call or a lost input that interrupts it with the phone
+  watching (the causes are mapped and drawn, and tested as data, not as a call).
+- A listener that iOS closed while the app was away, which `ensureRunning` restarts when it comes back.

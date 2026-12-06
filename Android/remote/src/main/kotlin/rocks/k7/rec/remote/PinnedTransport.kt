@@ -14,7 +14,8 @@ import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
 import javax.net.ssl.X509TrustManager
 
-class PinnedTransport(private val host: String, private val port: Int, private val pinned: ByteArray?) : RemoteTransport {
+/** `answerTimeoutMs` is how long an order may wait: a first take waits for a person to allow the K7's microphone. */
+class PinnedTransport(private val host: String, private val port: Int, private val pinned: ByteArray?, private val answerTimeoutMs: Int = 15_000) : RemoteTransport {
     private val seen = Collections.synchronizedList(mutableListOf<ByteArray>())
     override val seenFingerprints: List<ByteArray> get() = synchronized(seen) { seen.toList() }
 
@@ -41,7 +42,7 @@ class PinnedTransport(private val host: String, private val port: Int, private v
         }
 
     override fun request(method: String, path: String, body: String?, token: String?): Reply {
-        val c = open(method, path, token, 15_000)
+        val c = open(method, path, token, answerTimeoutMs)
         try {
             if (body != null) {
                 c.doOutput = true

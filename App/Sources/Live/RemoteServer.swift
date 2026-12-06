@@ -25,6 +25,9 @@ final class RemoteServer {
     @ObservationIgnored private var pairing: RemotePairing?
     @ObservationIgnored private var service: RemoteService?
     @ObservationIgnored private var peers: [ObjectIdentifier: RemotePeer] = [:]
+    /// True from the listener's first `ready` until it fails or is cancelled; a suspended app comes back with it false.
+    @ObservationIgnored private var listening = false
+    private static let maxPeers = 16
     private static let enabledKey = "remote.enabled"
     private static let portKey = "remote.port"
 
@@ -98,10 +101,14 @@ final class RemoteServer {
                 guard let self, let listener else { return }
                 switch state {
                 case .ready:
+                    self.listening = true
                     self.port = listener.port.map { Int($0.rawValue) }
                     if let p = self.port { self.defaults.set(p, forKey: Self.portKey) }
                 case .failed(let error):
+                    self.listening = false
                     self.failure = "Remote control stopped: \(error.localizedDescription)"
+                case .cancelled:
+                    self.listening = false
                 default: break
                 }
             }
@@ -109,12 +116,23 @@ final class RemoteServer {
         let service = self.service!
         listener.newConnectionHandler = { [weak self] connection in
             let peer = RemotePeer(connection: connection, service: service)
-            Task { @MainActor in self?.peers[ObjectIdentifier(peer)] = peer }
             peer.onClose = { [weak self] in Task { @MainActor in self?.peers[ObjectIdentifier(peer)] = nil } }
-            peer.start()
+            // A stranger on the network cannot hold every slot: past sixteen connections the newest is dropped.
+            Task { @MainActor in
+                guard let self, self.peers.count < Self.maxPeers else { peer.close(); return }
+                self.peers[ObjectIdentifier(peer)] = peer
+                peer.start()
+            }
         }
         listener.start(queue: .global(qos: .userInitiated))
         self.listener = listener
+    }
+
+    /// Called when the app comes to the front: iOS may have closed the listener while it was away.
+    func ensureRunning() {
+        guard enabled, !listening else { return }
+        stop()
+        start()
     }
 
     private func stop() {
@@ -127,6 +145,7 @@ final class RemoteServer {
         service = nil
         port = nil
         banner = nil
+        listening = false
         UIApplication.shared.isIdleTimerDisabled = false
     }
 }
@@ -140,6 +159,7 @@ final class RemotePeer: @unchecked Sendable {
     private var busy = false
     private var streaming = false
     private var feed: Task<Void, Never>?
+    private var idle: DispatchWorkItem?
     var onClose: (() -> Void)?
 
     init(connection: NWConnection, service: RemoteService) { (self.connection, self.service) = (connection, service) }
@@ -153,9 +173,22 @@ final class RemotePeer: @unchecked Sendable {
         }
         connection.start(queue: queue)
         receive()
+        touch()
+    }
+
+    /// A connection that says nothing for 30 seconds, with no order running and no stream open, is closed.
+    private func touch() {
+        idle?.cancel()
+        let item = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            if self.busy || self.streaming { self.touch() } else { self.close() }
+        }
+        idle = item
+        queue.asyncAfter(deadline: .now() + 30, execute: item)
     }
 
     func close() {
+        idle?.cancel()
         feed?.cancel()
         connection.cancel()
         onClose?()
@@ -165,7 +198,7 @@ final class RemotePeer: @unchecked Sendable {
     private func receive() {
         connection.receive(minimumIncompleteLength: 1, maximumLength: 64 * 1024) { [weak self] data, _, finished, error in
             guard let self else { return }
-            if let data, !data.isEmpty { self.buffer.append(data); self.process() }
+            if let data, !data.isEmpty { self.buffer.append(data); self.touch(); self.process() }
             if finished || error != nil { self.close() } else if !self.streaming { self.receive() }
         }
     }

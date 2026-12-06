@@ -155,7 +155,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.Panel(model: RemoteMo
     )
     Live(s.samples)
     Text(
-        when {
+        (if (!model.connected && s.phase != Phase.Idle) "Last seen: " else "") + when {
             s.phase == Phase.Paused && s.pauseCause == RestCause.InputLost -> "Paused: the K7 lost its input."
             s.phase == Phase.Paused && s.pauseCause == RestCause.Interrupted -> "Paused: something interrupted the K7."
             s.phase == Phase.Paused -> "Paused"
@@ -164,7 +164,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.Panel(model: RemoteMo
         },
         color = K7.textSecondary, modifier = Modifier.padding(vertical = 8.dp).align(Alignment.CenterHorizontally),
     )
-    s.failure?.let { Text(it, color = K7.danger) }
+    s.failure?.takeIf { it != model.error }?.let { Text(it, color = K7.danger) }
+    if (model.busy) Text("Waiting for the K7… the first take may ask there for the microphone.", color = K7.textTertiary, modifier = Modifier.padding(bottom = 8.dp))
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         val enabled = model.connected && !model.busy
         when (s.phase) {

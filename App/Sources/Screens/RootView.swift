@@ -19,6 +19,7 @@ struct RootView: View {
     @State private var tab: AppTab = DebugLaunch.appTab ?? .songs
     /// Bumped when the tab in front is picked again, which takes that tab back to its list.
     @State private var resets: [AppTab: Int] = [:]
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var metrics: Metrics { Metrics(sizeClass) }
 
@@ -44,6 +45,7 @@ struct RootView: View {
         .background(Backdrop())
         .preferredColorScheme(.dark)
         .onAppear { model.songsInFront = tab == .songs; if DebugLaunch.recorder { model.recorderOpen = true } }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { model.remote?.ensureRunning() } }
         .onChange(of: model.stoppedTake) { _, id in
             // A stopped take opens on its page: the Takes tab comes forward, which pushes it.
             guard id != nil, tab != .takes else { return }

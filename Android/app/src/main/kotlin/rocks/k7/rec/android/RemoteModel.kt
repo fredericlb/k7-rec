@@ -166,7 +166,7 @@ class RemoteModel(private val context: Context, private val library: LibraryMode
         error = null
         scope.launch {
             try {
-                val s = work(RemoteClient(PinnedTransport(k7.host, k7.port, unhex(k7.fingerprintHex)), k7.token))
+                val s = work(RemoteClient(PinnedTransport(k7.host, k7.port, unhex(k7.fingerprintHex), answerTimeoutMs = 60_000), k7.token))
                 withContext(Dispatchers.Main) { state = s; lastTake = s.takeId ?: lastTake }
                 // A take just stopped is brought over at once: it is what the person came to record.
                 s.takeId?.let { fetch(listOf(it), RemoteClient(PinnedTransport(k7.host, k7.port, unhex(k7.fingerprintHex)), k7.token)) }
