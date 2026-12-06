@@ -52,12 +52,12 @@ import java.util.Date
 private fun dateOf(take: Take): String = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date((take.createdAt * 1000).toLong()))
 
 @Composable
-fun TakesScreen(model: LibraryModel, onOpen: (Take) -> Unit, onBack: () -> Unit) {
-    val takes = remember(model.songs) { model.mirror.takes() }
+fun TakesScreen(model: LibraryModel, songId: String?, onOpen: (Take) -> Unit, onBack: () -> Unit) {
+    val takes = remember(model.songs, songId) { model.mirror.takes(songId) }
     Column(Modifier.fillMaxSize().background(K7.ground).safeDrawingPadding()) {
         Row(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = K7.text) }
-            Text("Takes", color = K7.text, style = MaterialTheme.typography.headlineMedium)
+            Text(songId?.let { model.mirror.song(it)?.title?.let { t -> "Takes of $t" } } ?: "Takes", color = K7.text, style = MaterialTheme.typography.headlineMedium)
         }
         if (takes.isEmpty()) Text("No takes yet. Takes recorded on your iPhone arrive with the next Send to Android.", color = K7.textSecondary, modifier = Modifier.padding(16.dp))
         else LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

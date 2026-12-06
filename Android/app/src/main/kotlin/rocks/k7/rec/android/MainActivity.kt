@@ -35,12 +35,17 @@ class MainActivity : ComponentActivity() {
                 var at by rememberSaveable { mutableStateOf("songs") }
                 val song = if (at.startsWith("song:")) model.mirror.song(at.removePrefix("song:")) else null
                 val take = if (at.startsWith("take:")) model.mirror.takes().firstOrNull { it.id == at.removePrefix("take:") } else null
-                BackHandler(enabled = at != "songs") { at = if (take != null) "takes" else "songs" }
+                // "takes" lists every take, "takes:<songId>" those of one song; a take opened from either returns to it.
+                var from by rememberSaveable { mutableStateOf("takes") }
+                BackHandler(enabled = at != "songs") { at = if (take != null) from else if (at.startsWith("takes:")) "song:${at.removePrefix("takes:")}" else "songs" }
                 when {
                     at == "receive" -> ReceiveScreen(receiver) { at = "songs" }
-                    take != null -> TakeScreen(model, take) { at = "takes" }
-                    at == "takes" -> TakesScreen(model, onOpen = { at = "take:${it.id}" }) { at = "songs" }
-                    song != null -> SongScreen(model, song) { at = "songs" }
+                    take != null -> TakeScreen(model, take) { at = from }
+                    at.startsWith("takes") -> {
+                        val only = at.removePrefix("takes").removePrefix(":").ifEmpty { null }
+                        TakesScreen(model, only, onOpen = { from = at; at = "take:${it.id}" }) { at = if (only != null) "song:$only" else "songs" }
+                    }
+                    song != null -> SongScreen(model, song, onTakes = { at = "takes:${song.id}" }) { at = "songs" }
                     else -> SongsScreen(model.songs, onTakes = { at = "takes" }, onReceive = { at = "receive" }) { at = "song:${it.id}" }
                 }
             }

@@ -38,8 +38,7 @@ val copySharedAssets by tasks.registering(Copy::class) {
     from(ios.resolve("ChordsDB")) { include("guitar.json", "LICENSE-chords-db.txt"); into("chordsdb") }
     into(sharedAssets)
 }
-android.sourceSets.getByName("main").assets.srcDir(sharedAssets)
-tasks.matching { it.name.matches(Regex("merge.*Assets")) }.configureEach { dependsOn(copySharedAssets) }
+android.sourceSets.getByName("main").assets.srcDir(files(sharedAssets).builtBy(copySharedAssets))
 
 dependencies {
     implementation(project(":store"))

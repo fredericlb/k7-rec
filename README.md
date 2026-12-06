@@ -25,6 +25,14 @@ xcodebuild -project K7Rec.xcodeproj -scheme K7Rec -destination 'platform=macOS,v
 ./dev-mac.sh                           # the Mac app, rebuilt and relaunched on every save (docs/mac.md)
 ```
 
+The Android reader (`docs/android.md`) builds with the Android SDK and a JDK 21; `local.properties` names the SDK:
+
+```
+cd Android
+./gradlew test                  # the text, store and sync modules, on the JVM
+./gradlew :app:assembleDebug    # the app; its debug build seeds a sample song, a release build never does
+```
+
 Third-party code: GRDB and Yams (MIT), and the guitar chord data of `@tombatossals/chords-db`
 (MIT, in `App/Resources/ChordsDB`), Verovio's JavaScript build (LGPL-3.0) and the SONiVOX General MIDI
 bank (Apache-2.0) for scores (in `App/Resources/Score`). Everything else is Apple's frameworks.

@@ -41,7 +41,7 @@ private const val LEAD_SECONDS = 1.0
 private enum class SongTab(val label: String) { Chords("Chords"), Lyrics("Lyrics"), Sheets("Sheets"), Tab("Tab") }
 
 @Composable
-fun SongScreen(model: LibraryModel, song: Song, onBack: () -> Unit) {
+fun SongScreen(model: LibraryModel, song: Song, onTakes: () -> Unit, onBack: () -> Unit) {
     val texts = remember(song.id) { model.texts(song.id) }
     var semitones by remember(song.id) { mutableIntStateOf(model.prefs.transpose(song.id)) }
     val sheets = remember(song.id) { model.sheets(song.id) }
@@ -71,6 +71,8 @@ fun SongScreen(model: LibraryModel, song: Song, onBack: () -> Unit) {
                 Text(song.title.ifEmpty { "Untitled" }, color = K7.text, style = MaterialTheme.typography.titleLarge)
                 if (song.artist.isNotEmpty()) Text(song.artist, color = K7.textSecondary)
             }
+            val takeCount = remember(song.id) { model.mirror.takes(song.id).size }
+            if (takeCount > 0) Text("Takes ($takeCount)", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onTakes).padding(12.dp))
         }
         Segments(ordered.map { it.label to (has[it] == true) }, current.label) { label ->
             picked = SongTab.entries.first { it.label == label }.name

@@ -21,7 +21,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,12 +28,12 @@ import rocks.k7.rec.android.Receiver
 
 @Composable
 fun ReceiveScreen(receiver: Receiver, onBack: () -> Unit) {
-    // The server only runs while this screen is open and the screen stays on: Android stops a sleeping phone's network.
-    val view = LocalView.current
+    // The server runs while this screen is open; a foreground service keeps the process and the Wi-Fi radio awake with the display off.
+    val notifications = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
     DisposableEffect(Unit) {
+        notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         receiver.start()
-        view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false; receiver.stop() }
+        onDispose { receiver.stop() }
     }
     Column(Modifier.fillMaxSize().background(K7.ground).safeDrawingPadding().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -42,7 +41,7 @@ fun ReceiveScreen(receiver: Receiver, onBack: () -> Unit) {
             Text("Receive from iPhone", color = K7.text, style = MaterialTheme.typography.titleLarge)
         }
         Text(
-            "On your iPhone open K7 REC, Settings, Send to Android, pick this phone and type the code. Keep this screen open until it is done.",
+            "On your iPhone open K7 REC, Settings, Send to Android, pick this phone and type the code. Receiving goes on with the screen off; leaving this page stops it.",
             color = K7.textSecondary, modifier = Modifier.padding(vertical = 12.dp),
         )
         receiver.error?.let { Text(it, color = K7.danger) }

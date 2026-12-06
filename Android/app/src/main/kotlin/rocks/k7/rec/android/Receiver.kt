@@ -62,6 +62,7 @@ class Receiver(private val context: Context, private val model: LibraryModel) {
             addresses = localAddresses()
             code = pairing.newCode()
             advertise(port, hex(fp).take(16))
+            ReceiveService.start(context)
             listening = true
             error = null
         } catch (e: Exception) {
@@ -76,6 +77,7 @@ class Receiver(private val context: Context, private val model: LibraryModel) {
     fun forgetDevices() { tokens.clear() }
 
     fun stop() {
+        ReceiveService.stop(context)
         registration?.let { runCatching { (context.getSystemService(Context.NSD_SERVICE) as NsdManager).unregisterService(it) } }
         registration = null
         server?.stop()

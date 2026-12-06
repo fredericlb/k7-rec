@@ -18,6 +18,13 @@ data class Song(
     val id: String, val uuid: String, val title: String, val artist: String, val tags: List<String>,
     val createdAt: Double, val folder: String, val favorite: Boolean, val capo: Int,
 ) {
+    /** Whether every word of `query` is in the title, the artist or a tag, ignoring case; a blank query matches all. */
+    fun matches(query: String): Boolean {
+        val words = query.lowercase().split(' ').filter { it.isNotBlank() }
+        val haystack = (listOf(title, artist) + tags).joinToString(" ").lowercase()
+        return words.all { it in haystack }
+    }
+
     fun toJson(): Map<String, Any?> = mapOf(
         "id" to id, "uuid" to uuid, "title" to title, "artist" to artist, "tags" to tags, "createdAt" to createdAt,
         "folder" to folder, "favorite" to favorite, "capo" to capo,

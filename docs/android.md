@@ -63,7 +63,12 @@ It does not record, edit or import, and it has no account, no cloud and no serve
   not record, rename, delete, detect or add a marker. A take plays through the same `MediaPlayer` as a song; a
   highlight plays from its start in a loop until it is tapped again, a marker seeks, a tap or a drag on the waveform
   seeks. An unnamed highlight reads "Highlight m:ss" and an unnamed marker "Marker", as on the iPhone.
-- **A take has no song screen of its own here**: it is reached from the Takes list, not from the song it belongs to.
+- **A song with takes shows "Takes (n)"** in its header, which opens the list of that song's takes; a take opened from either list returns to it.
+
+## Finding a song
+
+- **The song list is searchable once it holds more than six songs**: every word typed must be in the title, the
+  artist or a tag, whatever the case (`Song.matches`, tested in the store module).
 
 ## Playing a song
 
@@ -86,9 +91,10 @@ It does not record, edit or import, and it has no account, no cloud and no serve
 
 The protocol, the pairing and the push order are in `docs/push.md`. What the Android app decides:
 
-- **Android listens only while the Receive screen is open**, and that screen keeps the display on: Android stops a
-  sleeping phone's network and background servers, which is the cost of this direction. A foreground service
-  would lift it and is not built.
+- **Android listens only while the Receive screen is open**, and a foreground service (type `dataSync`, with a
+  notification, a high-performance Wi-Fi lock and a wake lock capped at an hour) keeps the process and the radio
+  awake while the app is in the background and the display is off. Android stops a sleeping phone's network and
+  background servers otherwise, and a push of a library is longer than a minute. Leaving the page stops the server and the service.
 - **The `sync` module is plain Kotlin on the JVM** (an HTTP/1.1 server over any `ServerSocket`, the pairing, the
   service), tested over a real loopback socket. TLS, Bonjour (`NsdManager`) and the keystore certificate are
   the app's, and are checked on an emulator.

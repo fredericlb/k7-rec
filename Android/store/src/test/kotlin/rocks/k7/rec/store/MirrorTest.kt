@@ -86,4 +86,13 @@ class MirrorTest {
         runCatching { failing.apply("song-s1.json", song("s1", "B")) }
         assertEquals("A", mirror.song("s1")?.title)
     }
+
+    @Test fun aSearchWantsEveryWordInTheTitleTheArtistOrATag() {
+        val song = Song("s", "", "Sinnerman", "Nina Simone", listOf("jazz", "live"), 0.0, "", false, 0)
+        assertTrue(song.matches(""))
+        assertTrue(song.matches("sinner NINA"))
+        assertTrue(song.matches("jazz"))
+        assertFalse(song.matches("jazz rock"))
+        assertFalse(song.matches("zzz"))
+    }
 }

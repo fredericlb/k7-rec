@@ -4,6 +4,7 @@ package rocks.k7.rec.android.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +37,19 @@ fun SongsScreen(songs: List<Song>, onTakes: () -> Unit, onReceive: () -> Unit, o
             Text("Takes", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onTakes).padding(8.dp))
             Text("Receive", color = K7.accentSoft, modifier = Modifier.clickable(onClick = onReceive).padding(8.dp))
         }
+        var query by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
+        if (songs.size > 6) androidx.compose.foundation.text.BasicTextField(
+            value = query, onValueChange = { query = it }, singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(color = K7.text),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(K7.accent),
+            decorationBox = { inner ->
+                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(18.dp)).background(K7.surfaceCard).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    if (query.isEmpty()) Text("Search songs, artists, tags", color = K7.textTertiary)
+                    inner()
+                }
+            },
+        )
+        val shown = songs.filter { it.matches(query) }
         if (songs.isEmpty()) {
             Text(
                 "No songs yet. Send them from K7 REC on your iPhone (Settings, Send to Android).",
@@ -41,7 +57,7 @@ fun SongsScreen(songs: List<Song>, onTakes: () -> Unit, onReceive: () -> Unit, o
             )
         } else {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(songs, key = { it.id }) { SongRow(it) { onOpen(it) } }
+                items(shown, key = { it.id }) { SongRow(it) { onOpen(it) } }
             }
         }
     }
