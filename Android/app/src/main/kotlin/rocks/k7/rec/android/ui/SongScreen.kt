@@ -49,7 +49,9 @@ fun SongScreen(model: LibraryModel, song: Song, onTakes: () -> Unit, onBack: () 
     // Tabs with content first, each group in its own order; the song opens on the first.
     val ordered = SongTab.entries.sortedBy { if (has[it] == true) 0 else 1 }
     val audio = remember(song.id) { model.audioFor(song, model.prefs.transpose(song.id)) }
-    DisposableEffect(audio) { onDispose { audio.release() } }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val session = remember(audio) { rocks.k7.rec.android.audio.PlaybackSession(context.applicationContext, audio, song.title) }
+    DisposableEffect(audio) { onDispose { session.release(); audio.release() } }
     var stemsOpen by remember { mutableStateOf(false) }
     var picked by rememberSaveable(song.id) { mutableStateOf<String?>(null) }
     val current = SongTab.entries.firstOrNull { it.name == picked } ?: ordered.first()

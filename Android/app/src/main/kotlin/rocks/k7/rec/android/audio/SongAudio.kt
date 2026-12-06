@@ -77,6 +77,11 @@ class SongAudio(
         refresh()
     }
 
+    /** Called with the new state whenever playing starts or stops, whoever asked: the bar, the lock screen, a call. */
+    var onState: ((Boolean) -> Unit)? = null
+
+    fun pause() { current?.let { if (it.isPlaying) { it.pause(); refresh() } } }
+
     fun seek(ms: Int) { current?.seek(ms); refresh() }
 
     fun setSemitones(n: Int) { semitones = n; current?.setSemitones(n) }
@@ -90,7 +95,8 @@ class SongAudio(
     fun refresh() {
         val p = current ?: return
         positionMs = p.positionMs
-        playing = p.isPlaying
+        val now = p.isPlaying
+        if (now != playing) { playing = now; onState?.invoke(now) }
     }
 
     fun release() {

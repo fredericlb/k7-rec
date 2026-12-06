@@ -85,7 +85,11 @@ It does not record, edit or import, and it has no account, no cloud and no serve
 - **The sung line is lit and kept in view** from the timecodes of the open text (chords when that tab is open, else
   the lyrics), polled ten times a second with the bar; a tap on a timed line seeks one second before it, the
   iPhone's default lead. A take scrolling the song is not built.
-- **Playback ends with the screen.** Leaving the song releases the player; nothing plays in the background.
+- **A playing song keeps playing with the app in the background and the display off**: the first play starts a
+  foreground service (type `mediaPlayback`, a notification with Play or Pause) and a media session, so the lock
+  screen and a headset's buttons pause and resume it. The song asks for audio focus and pauses, without resuming by
+  itself, when a call or another player takes it or when the headphones are unplugged. Leaving the song's screen
+  releases the player and stops the service.
 
 ## Sync: Android serves, the iPhone pushes
 
