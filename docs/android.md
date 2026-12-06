@@ -95,6 +95,7 @@ It does not record, edit or import, and it has no account, no cloud and no serve
 
 ## Finding a song
 
+- **The tags in use are chips above the list** (once each whatever the case, one row that scrolls sideways); picking several keeps the songs that carry every one (`tagged`, tested in the store module).
 - **The song list is searchable once it holds more than six songs**: every word typed must be in the title, the
   artist or a tag, whatever the case (`Song.matches`, tested in the store module).
 

@@ -14,15 +14,44 @@ struct SongsScreen: View {
     @State private var newOpen = false
     @State private var newTitle = ""
     @State private var newArtist = ""
+    @State private var pickedTags: Set<String> = []
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var metrics: Metrics { Metrics(sizeClass) }
+
+    /// The tags in use as chips, to keep the songs that carry every picked one.
+    @ViewBuilder private var tagBar: some View {
+        let tags = model.library.songs.allTags
+        if !tags.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: K7Space.s8) {
+                    ForEach(tags, id: \.self) { tag in
+                        let on = pickedTags.contains { $0.lowercased() == tag.lowercased() }
+                        Button { toggle(tag) } label: {
+                            Text(tag).font(.system(size: 15, weight: .semibold)).padding(.horizontal, 14).frame(minHeight: 36)
+                                .foregroundStyle(on ? k7.onAccent : k7.text)
+                                .background(on ? k7.accent : k7.fillControl, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, metrics.margin)
+            }
+            .padding(.top, 8)
+        }
+    }
+
+    private func toggle(_ tag: String) {
+        if let held = pickedTags.first(where: { $0.lowercased() == tag.lowercased() }) { pickedTags.remove(held) } else { pickedTags.insert(tag) }
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
             // A ZStack, not an overlay: an overlay of the scroll view proposed no width, and the empty state wrapped at every word.
             ZStack {
                 ScrollView {
-                    CardRows(items: model.library.songs.favoritesFirst, separatorInset: 74) { song in
+                    tagBar
+                    CardRows(items: model.library.songs.tagged(pickedTags).favoritesFirst, separatorInset: 74) { song in
                         NavigationLink(value: song) {
                             RowLabel(title: song.title, second: song.artist) { IconTile(symbol: song.favorite ? "star.fill" : "music.note") }
                                 .padding(.leading, K7Space.s20).padding(.trailing, K7Space.s16)
@@ -43,7 +72,8 @@ struct SongsScreen: View {
                 }
             }
             .screenBackground()
-            .k7Header("Songs", subtitle: count(model.library.songs.count, "song"))
+            .k7Header("Songs", subtitle: count(model.library.songs.tagged(pickedTags).count, "song"))
+            .onChange(of: model.library.songs.allTags) { _, tags in pickedTags = pickedTags.filter { p in tags.contains { $0.lowercased() == p.lowercased() } } }
             .onChange(of: model.library.songs.count) { if DebugLaunch.openFirst, path.isEmpty, let s = model.library.songs.first { path = [s] } }
             .navigationDestination(for: Song.self) { SongScreen(song: $0) }
             .onChange(of: model.sharedSong, initial: true) { _, id in

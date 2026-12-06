@@ -43,6 +43,19 @@ enum TextKind: String, CaseIterable, Identifiable {
 extension [Song] {
     /// The Songs list's order: the favourites, then the others, each in the order given.
     var favoritesFirst: [Song] { filter(\.favorite) + filter { !$0.favorite } }
+
+    /// Every tag in use, once whatever its case (the first spelling met), sorted.
+    var allTags: [String] {
+        var seen = Set<String>(), tags: [String] = []
+        for tag in flatMap(\.tags) where seen.insert(tag.lowercased()).inserted { tags.append(tag) }
+        return tags.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
+
+    /// The songs that carry every tag of `picked`, whatever its case; all of them when none is picked.
+    func tagged(_ picked: Set<String>) -> [Song] {
+        let wanted = picked.map { $0.lowercased() }
+        return filter { song in let have = Set(song.tags.map { $0.lowercased() }); return wanted.allSatisfy(have.contains) }
+    }
 }
 
 /// Why a song could not be made, as said to the user.

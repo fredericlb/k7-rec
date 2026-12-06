@@ -14,6 +14,16 @@ enum class SongFileKind(val id: String) {
     }
 }
 
+/** Every tag in use, once whatever its case (the first spelling met), sorted. */
+fun List<Song>.allTags(): List<String> =
+    flatMap { it.tags }.distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
+
+/** The songs that carry every tag of `picked`, whatever its case; all of them when none is picked. */
+fun List<Song>.tagged(picked: Set<String>): List<Song> {
+    val wanted = picked.map { it.lowercase() }
+    return filter { song -> val have = song.tags.map { it.lowercase() }.toSet(); wanted.all { it in have } }
+}
+
 data class Song(
     val id: String, val uuid: String, val title: String, val artist: String, val tags: List<String>,
     val createdAt: Double, val folder: String, val favorite: Boolean, val capo: Int,

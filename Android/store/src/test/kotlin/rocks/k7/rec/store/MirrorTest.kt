@@ -95,4 +95,14 @@ class MirrorTest {
         assertFalse(song.matches("jazz rock"))
         assertFalse(song.matches("zzz"))
     }
+
+    @Test fun tagsAreListedOnceAndAPickKeepsTheSongsThatCarryEveryOne() {
+        fun song(id: String, vararg tags: String) = Song(id, "", id, "", tags.toList(), 0.0, "", false, 0)
+        val songs = listOf(song("a", "Rock", "drop D"), song("b", "rock"), song("c"))
+        assertEquals(listOf("drop D", "Rock"), songs.allTags())
+        assertEquals(listOf("a", "b", "c"), songs.tagged(emptySet()).map { it.id })
+        assertEquals(listOf("a", "b"), songs.tagged(setOf("rock")).map { it.id })
+        assertEquals(listOf("a"), songs.tagged(setOf("Rock", "drop d")).map { it.id })
+        assertTrue(songs.tagged(setOf("jazz")).isEmpty())
+    }
 }

@@ -48,6 +48,9 @@ mapped from the store's models, so a model change does not reach the views.
   where a third bar item would fold play and the menu into an overflow), or a row's context menu, sets the row's
   `favorite`; the list shows the favourites, then the others, each newest first, and a favourite's tile is a
   star. A re-import keeps it.
+- **Tags are added in a song's Info tab and filter Songs.** The tags in use sit as chips above the list, once each
+  whatever the case; picking several keeps the songs that carry every one, and a tag no song holds any more is
+  dropped from the pick.
 - **A copy is named by `SongFolder.destinationName(for:)`** (its name plus 8 characters of its id), so two
   songs of the same name never share a folder. The song row names its folder, so a text typed into a
   song that lost its last file goes back to that song's own folder.

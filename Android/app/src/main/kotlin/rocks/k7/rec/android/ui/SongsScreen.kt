@@ -3,6 +3,8 @@ package rocks.k7.rec.android.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import rocks.k7.rec.store.Song
+import rocks.k7.rec.store.allTags
+import rocks.k7.rec.store.tagged
 
 @Composable
 fun SongsScreen(songs: List<Song>, onTakes: () -> Unit, onRemote: () -> Unit, onReceive: () -> Unit, onOpen: (Song) -> Unit) {
@@ -52,7 +56,14 @@ fun SongsScreen(songs: List<Song>, onTakes: () -> Unit, onRemote: () -> Unit, on
                 }
             },
         )
-        val shown = songs.filter { it.matches(query) }
+        var picked by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(emptyList<String>()) }
+        val tags = songs.allTags()
+        // A tag no song holds any more is dropped from the pick.
+        val active = picked.filter { p -> tags.any { it.equals(p, ignoreCase = true) } }.toSet()
+        if (tags.isNotEmpty()) TagBar(tags, active) { tag ->
+            picked = if (active.any { it.equals(tag, ignoreCase = true) }) active.filterNot { it.equals(tag, ignoreCase = true) } else active.toList() + tag
+        }
+        val shown = songs.tagged(active).filter { it.matches(query) }
         if (songs.isEmpty()) {
             Text(
                 "No songs yet. Send them from K7 REC on your iPhone (Settings, Send to Android).",
@@ -62,6 +73,21 @@ fun SongsScreen(songs: List<Song>, onTakes: () -> Unit, onRemote: () -> Unit, on
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(shown, key = { it.id }) { SongRow(it) { onOpen(it) } }
             }
+        }
+    }
+}
+
+/** The tags in use as chips, one row that scrolls sideways; a picked chip is filled. */
+@Composable
+private fun TagBar(tags: List<String>, picked: Set<String>, toggle: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (tag in tags) {
+            val on = picked.any { it.equals(tag, ignoreCase = true) }
+            Text(
+                tag, color = if (on) K7.onAccent else K7.text,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) K7.accent else K7.surfaceCard)
+                    .clickable(onClick = { toggle(tag) }).defaultMinSize(minHeight = 48.dp).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 16.dp),
+            )
         }
     }
 }
