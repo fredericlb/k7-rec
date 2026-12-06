@@ -19,6 +19,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import rocks.k7.rec.android.LibraryModel
 import rocks.k7.rec.store.Song
+import rocks.k7.rec.text.LyricsTiming
+import rocks.k7.rec.text.SongText
+
+private const val LEAD_SECONDS = 1.0
 
 private enum class SongTab(val label: String) { Chords("Chords"), Lyrics("Lyrics"), Sheets("Sheets"), Tab("Tab") }
 
@@ -42,8 +47,17 @@ fun SongScreen(model: LibraryModel, song: Song, onBack: () -> Unit) {
     val has = mapOf(SongTab.Chords to texts.hasChords, SongTab.Lyrics to texts.hasLyrics, SongTab.Sheets to sheets.isNotEmpty(), SongTab.Tab to texts.hasTabs)
     // Tabs with content first, each group in its own order; the song opens on the first.
     val ordered = SongTab.entries.sortedBy { if (has[it] == true) 0 else 1 }
+    val audio = remember(song.id) { model.audioFor(song, model.prefs.transpose(song.id)) }
+    DisposableEffect(audio) { onDispose { audio.release() } }
+    var stemsOpen by remember { mutableStateOf(false) }
     var picked by rememberSaveable(song.id) { mutableStateOf<String?>(null) }
     val current = SongTab.entries.firstOrNull { it.name == picked } ?: ordered.first()
+
+    // The text the song follows: the chords when that tab is open, else the lyrics (docs/app.md).
+    val followed = if (current == SongTab.Chords) texts.chords else texts.lyrics
+    val timings = remember(followed) { LyricsTiming.byLine(followed) }
+    val active = if (audio.available && (audio.playing || audio.positionMs > 0)) LyricsTiming.lineAt(timings, audio.positionMs / 1000.0) else null
+    val seekToLine = { line: Int -> SongText.seekTime(line, followed, LEAD_SECONDS)?.let { audio.seek((it * 1000).toInt()) } ; Unit }
 
     Column(Modifier.fillMaxSize().background(K7.ground).safeDrawingPadding()) {
         Row(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -64,6 +78,7 @@ fun SongScreen(model: LibraryModel, song: Song, onBack: () -> Unit) {
                 if (current == SongTab.Chords) Stepper(semitones) {
                     semitones = rocks.k7.rec.android.SongPrefs.fold(it)
                     model.prefs.setTranspose(song.id, semitones)
+                    audio.setSemitones(semitones)
                 }
                 // The text is written for the hand on the capo, so the note stays whatever the shift.
                 if (song.capo > 0) Text("Capo ${song.capo}", color = K7.accentSoft)
@@ -71,13 +86,15 @@ fun SongScreen(model: LibraryModel, song: Song, onBack: () -> Unit) {
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (current) {
-                SongTab.Chords -> if (texts.hasChords) ChordsView(texts.chords, semitones) else Empty("No chords for this song.")
-                SongTab.Lyrics -> if (texts.hasLyrics) LyricsView(texts.lyrics) else Empty("No lyrics for this song.")
-                SongTab.Sheets -> if (sheets.isNotEmpty()) SheetsView(sheets) { model.files.file(it.path) } else Empty("No sheets for this song.")
+                SongTab.Chords -> if (texts.hasChords) ChordsView(texts.chords, semitones, active, seekToLine) else Empty("No chords for this song.")
+                SongTab.Lyrics -> if (texts.hasLyrics) LyricsView(texts.lyrics, active, seekToLine) else Empty("No lyrics for this song.")
+                SongTab.Sheets -> if (sheets.isNotEmpty()) SheetsView(sheets) { model.songFile(it.path) } else Empty("No sheets for this song.")
                 SongTab.Tab -> if (texts.hasTabs) TabView(texts.tabs) else Empty("No tab for this song.")
             }
         }
+        if (audio.available) PlayBar(audio, onStems = if (audio.hasInstrumental || audio.hasStems) ({ stemsOpen = true }) else null)
     }
+    if (stemsOpen) StemsSheet(audio) { stemsOpen = false }
 }
 
 @Composable

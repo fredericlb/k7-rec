@@ -27,12 +27,32 @@ class LibraryModel(context: Context, db: DocStore = SqliteDocStore(context)) {
 
     fun reload() { songs = mirror.songs() }
 
+    /** A song file's path in a row is relative to the songs folder, which the library keeps under `Songs/`. */
+    fun songFile(path: String): java.io.File? = files.file("Songs/$path")
+
+    /** A take's `audioPath` is a file name in the takes folder. */
+    fun takeFile(audioPath: String): java.io.File? = files.file("Takes/$audioPath")
+
+    /** The song's folder under the songs folder, as the record names it or its files do. */
+    fun folderOf(song: Song): String = song.folder.ifEmpty { mirror.files(song.id).firstOrNull()?.path?.substringBefore('/') ?: "" }
+
+    /** The audio the song can play: its master, its instrumental, its four stems; each only when its files are here. */
+    fun audioFor(song: Song, semitones: Int): rocks.k7.rec.android.audio.SongAudio {
+        val folder = folderOf(song)
+        fun present(path: String) = songFile(path)?.takeIf { it.isFile }
+        val master = mirror.files(song.id).firstOrNull { it.kind == SongFileKind.Audio }?.let { present(it.path) }
+        val instrumental = if (folder.isEmpty()) null else present(rocks.k7.rec.text.Stem.instrumentalPath(folder))
+        val stems = if (folder.isEmpty()) null else rocks.k7.rec.text.Stem.entries.associateWith { present(rocks.k7.rec.text.Stem.path(folder, it)) }
+            .takeIf { m -> m.values.all { it != null } }?.mapValues { it.value!! }
+        return rocks.k7.rec.android.audio.SongAudio(master, instrumental, stems, semitones)
+    }
+
     /** The song's sheets in the record's order. */
     fun sheets(songId: String) = mirror.files(songId).filter { it.kind == SongFileKind.Sheet }
 
     fun texts(songId: String): SongTexts {
         val byKind = mirror.files(songId).groupBy { it.kind }
-        fun text(kind: SongFileKind) = byKind[kind]?.firstNotNullOfOrNull { files.read(it.path) } ?: ""
+        fun text(kind: SongFileKind) = byKind[kind]?.firstNotNullOfOrNull { songFile(it.path)?.takeIf { f -> f.isFile }?.readText() } ?: ""
         return SongTexts(text(SongFileKind.Chords), text(SongFileKind.Lyrics), text(SongFileKind.Tabs))
     }
 }

@@ -50,7 +50,24 @@ It does not record, edit or import, and it has no account, no cloud and no serve
   read at 2048 pixels at most), a PDF (`PdfRenderer`, one page open at a time, a column fitted to the width, the zoom
   steps widen it), or a score with its part menu, shift of up to 12 semitones either way and zoom. A sheet whose
   file has not arrived is shown as pending.
-- **Chord diagrams and following the sung line** wait for the audio player.
+- **Chord diagrams** wait; the guitar chart data is the iOS app's.
+
+## Playing a song
+
+- **One transport over three sources**: the song, its instrumental, or its four stems mixed. The Mix sheet picks
+  the source; a switch carries the position and the playing state over, and a source whose files have not
+  arrived is not offered. The files are the ones the iPhone made (`stems/<name>.m4a`, `stems/instrumental.m4a`);
+  Android never separates.
+- **A single file plays through `MediaPlayer`**, the stems through one `AudioTrack` fed by a worker thread: four
+  `MediaCodec` decoders read in step (a song is never held in memory), and `StemMix.sum` weights and adds them,
+  clamped to 16 bits, so a mute, a solo or a level takes effect within one 4096-frame block. One track is why
+  the stems cannot drift.
+- **Transposition moves the sound too**, by the platform's pitch parameter at the original tempo; it is set at
+  play time, since setting it on a paused player starts it. The quality is the vendor's, not the Signalsmith shifter's of the iPhone.
+- **The sung line is lit and kept in view** from the timecodes of the open text (chords when that tab is open, else
+  the lyrics), polled ten times a second with the bar; a tap on a timed line seeks one second before it, the
+  iPhone's default lead. A take scrolling the song is not built.
+- **Playback ends with the screen.** Leaving the song releases the player; nothing plays in the background.
 
 ## Sync: Android serves, the iPhone pushes
 

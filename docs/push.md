@@ -34,6 +34,9 @@ Android side is the server; this page is the protocol both sides keep.
 - **Absence deletes only at a commit.** `POST /commit` names every record and file the iPhone holds; Android
   removes the rest, and a push that did not reach the commit removes nothing.
 - **The iPhone hashes a file again only when its size or modification time changed.**
+- **Two path bases.** A file travels under its path from the library root (`Songs/<folder>/lyrics.txt`,
+  `Takes/<name>.m4a`), while a record names it from its own folder: a song file's `path` is relative to `Songs/`
+  and a take's `audioPath` is a file name under `Takes/`. Android joins them when it reads.
 - **Paths are NFC.** A disk may keep a decomposed name (`u` and a combining grave); the iPhone sends it precomposed
   and Android keeps it precomposed, as the records spell their paths.
 - **An empty or unopened library is never pushed**: the commit would empty the phone.

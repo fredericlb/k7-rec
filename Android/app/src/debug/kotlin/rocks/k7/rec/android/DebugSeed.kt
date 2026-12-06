@@ -69,16 +69,16 @@ object DebugSeed {
 
     fun run(model: LibraryModel) {
         if (model.mirror.songs().isNotEmpty()) return
-        model.files.write("Songs/sinnerman/chords.txt", chords.toByteArray())
-        model.files.write("Songs/sinnerman/lyrics.txt", lyrics.toByteArray())
-        model.files.write("Songs/sinnerman/tabs.txt", tab.toByteArray())
-        model.files.write("Songs/sinnerman/sheets/line.musicxml", score.toByteArray())
-        model.files.write("Songs/sinnerman/sheets/picture.png", sampleImage())
-        model.files.write("Songs/sinnerman/sheets/pages.pdf", samplePdf())
+        model.files.write("Songs/sinnerman 1a2b3c4d/chords.txt", chords.toByteArray())
+        model.files.write("Songs/sinnerman 1a2b3c4d/lyrics.txt", lyrics.toByteArray())
+        model.files.write("Songs/sinnerman 1a2b3c4d/tabs.txt", tab.toByteArray())
+        model.files.write("Songs/sinnerman 1a2b3c4d/sheets/line.musicxml", score.toByteArray())
+        model.files.write("Songs/sinnerman 1a2b3c4d/sheets/picture.png", sampleImage())
+        model.files.write("Songs/sinnerman 1a2b3c4d/sheets/pages.pdf", samplePdf())
         fun file(id: String, kind: String, name: String, position: Int, dir: String = "") =
-            """{"id":"$id","songId":"s1","kind":"$kind","path":"Songs/sinnerman/$dir$name","name":"$name","position":$position}"""
-        val record = """{"song":{"id":"s1","title":"Sinnerman","artist":"Nina Simone","favorite":true,"capo":2,"folder":"Songs/sinnerman"},""" +
-            """"files":[${file("f1", "chords", "chords.txt", 0)},${file("f2", "lyrics", "lyrics.txt", 1)},${file("f3", "tabs", "tabs.txt", 2)},""" +
+            """{"id":"$id","songId":"s1","kind":"$kind","path":"sinnerman 1a2b3c4d/$dir$name","name":"$name","position":$position}"""
+        val record = """{"song":{"id":"s1","title":"Sinnerman","artist":"Nina Simone","favorite":true,"capo":2,"folder":"sinnerman 1a2b3c4d"},""" +
+            """"files":[${file("f1", "chords", "chords.txt", 0)},${file("f2", "lyrics", "lyrics.txt", 1)},${file("f3", "tabs", "tabs.txt", 2)},${file("f7", "audio", "original.m4a", 6)},""" +
             """${file("f4", "sheet", "line.musicxml", 3, "sheets/")},${file("f5", "sheet", "picture.png", 4, "sheets/")},${file("f6", "sheet", "pages.pdf", 5, "sheets/")}]}"""
         model.mirror.apply("song-s1.json", record.toByteArray())
         model.reload()

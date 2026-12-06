@@ -53,6 +53,10 @@ object SongText {
         return sung[k] to false
     }
 
+    /** Where a tap on a timed line seeks: `lead` seconds early, never before the start. */
+    fun seekTime(line: Int, text: String, lead: Double): Double? =
+        LyricsTiming.byLine(text).firstOrNull { it.line == line }?.let { maxOf(0.0, it.t - lead) }
+
     fun chordRuns(line: String): List<ChordRun> {
         val out = mutableListOf<ChordRun>()
         val current = StringBuilder()

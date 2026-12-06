@@ -28,6 +28,13 @@ class SongTextTest {
         assertNull(SongText.takeLine(text, 5.0, 0.0))
     }
 
+    @Test fun aTapOnATimedLineSeeksALeadEarlyAndNeverBeforeTheStart() {
+        val text = "{{00:00.50}} a\nplain\n{{00:20.00}} c"
+        assertEquals(19.0, SongText.seekTime(2, text, 1.0))
+        assertEquals(0.0, SongText.seekTime(0, text, 1.0))
+        assertNull(SongText.seekTime(1, text, 1.0), "an untimed line seeks nowhere")
+    }
+
     @Test fun aTimedTakeIsFollowedByItsCodes() {
         assertEquals(0 to true, SongText.takeLine("{{00:01.00}} a\nb", 3.0, 100.0))
     }
