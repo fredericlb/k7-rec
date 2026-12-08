@@ -26,7 +26,7 @@ struct Metrics {
         #endif
     }
     var bar: CGFloat { wide ? K7Size.bar : K7Size.barPhone }
-    var tab: CGFloat { wide ? K7Size.tab : 86 }
+    var tab: CGFloat { wide ? K7Size.tab : 72 }
     /// A waveform well's height: the song's, the take's or the live input's, about 30% shorter on iPhone.
     func well(_ full: CGFloat) -> CGFloat { wide ? full : (full * 0.7).rounded() }
 }

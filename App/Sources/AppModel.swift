@@ -36,12 +36,18 @@ final class AppModel {
     var stoppedTake: String?
     /// A song another app just handed over (the share sheet, Open in) or one just made, for the Songs tab to open; cleared once shown.
     var sharedSong: String?
+    /// Set when a shared file just became a production, for the tabs to bring Productions forward; cleared once shown.
+    var sharedProduction = false
     private(set) var lyricsBusy = false
     /// True while the instrumental is being mixed from the stems.
     private(set) var mixing = false
     /// Whether an import looks its songs up on LRCLIB; the UI tests turn it off.
     var looksUpLyrics = true
     var notice: String?
+    /// The audio file the user added by hand or another app shared; Productions lists it by name.
+    var productions = ProductionLibrary()
+    /// An audio file another app just shared, until the user says whether it is a song or a production.
+    var pendingShare: URL?
     @ObservationIgnored private let deactivate: () -> Void
     @ObservationIgnored var sync: SyncDriver?
     /// The push to the user's Android phone; it refuses to send until the library is open (docs/push.md).
@@ -100,6 +106,7 @@ final class AppModel {
             player: PackagePlayer(), scorePlayer: MIDIScorePlayer(), moments: StoreMoments(store: store),
             prefs: prefs, stems: LiveStemMaker(songs: paths.songs, models: paths.models), lyrics: LRCLibClient(), server: ServerAccount(files: ServerFiles(), secrets: KeychainStore()))
         model.notice = failure
+        model.productions = ProductionLibrary(folder: paths.productions)
         model.looksUpLyrics = !DebugLaunch.noLyricsLookup
         // A library that fell back to memory is never mirrored: its emptiness would read as deletions.
         if opened {
@@ -182,14 +189,31 @@ final class AppModel {
         await fetchLyricsForNewSongs(besides: known)
     }
 
-    /// An audio file another app shared with K7 REC: imported as a picked file, then opened (docs/app.md).
+    /// An audio file another app shared with K7 REC: held until the user chooses a song or a production (docs/app.md).
     func openShared(_ url: URL) async {
         guard url.isFileURL else { return }
-        await library.refresh()
-        let known = Set(library.songs.map(\.id))
-        await importURLs([url])
+        pendingShare = url
+    }
+
+    /// Keeps the shared file as a song (imported, then opened) or as a production (copied, named for the file).
+    func keepShared(asProduction: Bool) async {
+        guard let url = pendingShare else { return }
+        pendingShare = nil
+        if asProduction {
+            if let failure = productions.add([url]) { notice = failure } else { sharedProduction = true }
+        } else {
+            await library.refresh()
+            let known = Set(library.songs.map(\.id))
+            await importURLs([url])
+            sharedSong = library.songs.first { !known.contains($0.id) }?.id
+        }
         Self.dropInboxCopy(url)
-        sharedSong = library.songs.first { !known.contains($0.id) }?.id
+    }
+
+    /// The user turned a shared file down; iOS's Inbox copy goes.
+    func dropShared() {
+        if let url = pendingShare { Self.dropInboxCopy(url) }
+        pendingShare = nil
     }
 
     /// A song the user makes without audio: no playing, and its lyrics are not looked up (docs/app.md); it opens.

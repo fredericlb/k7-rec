@@ -4,6 +4,8 @@ import Foundation
 struct AppPaths {
     let songs: URL
     let takes: URL
+    /// Audio the user keeps by name beside the songs and takes (docs/app.md, "Productions").
+    let productions: URL
     /// One small JSON per song and per take, what another device rebuilds its database from.
     let records: URL
     /// Where a separation model is dropped, in Documents so the Files app reaches it; never synced.
@@ -18,6 +20,7 @@ struct AppPaths {
     init(root: URL) {
         songs = root.appendingPathComponent("Songs", isDirectory: true)
         takes = root.appendingPathComponent("Takes", isDirectory: true)
+        productions = root.appendingPathComponent("Productions", isDirectory: true)
         records = root.appendingPathComponent("Records", isDirectory: true)
         models = root.appendingPathComponent("Models", isDirectory: true)
         database = root.appendingPathComponent("rehearsal.sqlite")
@@ -29,6 +32,7 @@ struct AppPaths {
         let files = cloud ?? documents
         songs = files.appendingPathComponent("Songs", isDirectory: true)
         takes = files.appendingPathComponent("Takes", isDirectory: true)
+        productions = files.appendingPathComponent("Productions", isDirectory: true)
         records = files.appendingPathComponent("Records", isDirectory: true)
         models = documents.appendingPathComponent("Models", isDirectory: true)
         database = support.appendingPathComponent("rehearsal.sqlite")
@@ -48,7 +52,7 @@ struct AppPaths {
 
     func create() throws {
         let fm = FileManager.default
-        for dir in [songs, takes, records, models, database.deletingLastPathComponent()] {
+        for dir in [songs, takes, productions, records, models, database.deletingLastPathComponent()] {
             try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         }
     }

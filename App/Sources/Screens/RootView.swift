@@ -3,12 +3,13 @@
 import SwiftUI
 
 enum AppTab: String, CaseIterable {
-    case songs = "Songs", takes = "Takes", settings = "Settings"
+    case songs = "Songs", takes = "Takes", productions = "Productions", settings = "Settings"
 
     var symbol: String {
         switch self {
         case .songs: "music.note"
         case .takes: "waveform"
+        case .productions: "headphones"
         case .settings: "slider.horizontal.3"
         }
     }
@@ -58,6 +59,18 @@ struct RootView: View {
             withAnimation(.bouncy(duration: 0.5, extraBounce: 0.15)) { tab = .songs }
             model.songsInFront = true
         }
+        .onChange(of: model.sharedProduction) { _, shared in
+            // A shared file kept as a production: the Productions tab comes forward.
+            guard shared else { return }
+            model.sharedProduction = false
+            withAnimation(.bouncy(duration: 0.5, extraBounce: 0.15)) { tab = .productions }
+            model.songsInFront = false
+        }
+        .confirmationDialog("Add this audio file to", isPresented: Binding(get: { model.pendingShare != nil }, set: { if !$0 { model.dropShared() } }), titleVisibility: .visible) {
+            Button("Productions") { Task { await model.keepShared(asProduction: true) } }
+            Button("Songs") { Task { await model.keepShared(asProduction: false) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text(model.pendingShare?.deletingPathExtension().lastPathComponent ?? "") }
         .sheet(isPresented: Bindable(model).recorderOpen) { RecordingScreen().environment(model) }
         .alert("K7 REC", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
             Button("OK") {}
@@ -68,6 +81,7 @@ struct RootView: View {
         switch t {
         case .songs: SongsScreen()
         case .takes: TakesScreen()
+        case .productions: ProductionsScreen()
         case .settings: SettingsScreen()
         }
     }

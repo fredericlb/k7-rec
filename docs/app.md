@@ -114,9 +114,9 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
 
 ## Screens
 
-- **Songs, Takes, Settings under one floating glass bar**, centred at the bottom on iPhone, iPad and the Mac
+- **Songs, Takes, Productions, Settings under one floating glass bar**, centred at the bottom on iPhone, iPad and the Mac
   alike, with the rec button beside it (the K7 TabBar). It is the app's own bar, not a `TabView`: the system
-  bar sits at the top on iPad and in the title bar on the Mac, where the design has none. The three tabs stay
+  bar sits at the top on iPad and in the title bar on the Mac, where the design has none. The four tabs stay
   alive behind the one in front, so a switch keeps their pages; picking the tab in front again goes back to
   its list. Content scrolls under the bar.
 - **A song is one column of views** (`packages/ui-library/docs/songPlayer.md`): it opens on chords (with their
@@ -166,10 +166,15 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
   bar's overflow.
 - **Another app can feed the import**: the app declares `public.audio` as a document type it views, at the
   Alternate rank (it never becomes the default player), so iOS lists K7 REC in an audio file's share sheet and
-  Open in, and the Mac in Finder's Open With. The URL goes through the same import as a picked file and the new
-  song opens on its page. A file iOS could not open in place arrives as a copy in `Documents/Inbox`, which is
-  removed once imported. No share extension: it would run apart from the app's store and its iCloud container;
+  Open in, and the Mac in Finder's Open With. A dialog asks whether the file is a production or a song: a song goes
+  through the same import as a picked file and opens on its page, a production is copied into Productions. A file
+  iOS could not open in place arrives as a copy in `Documents/Inbox`, which is removed once handled. No share extension: it would run apart from the app's store and its iCloud container;
   the Mac's Share menu, which lists only extensions, does not offer K7 REC.
+- **Productions are named audio files, kept as they are.** The plus in Productions picks audio files, which are copied
+  into `Productions/` beside Songs and Takes (so they follow the iCloud container) as `<id>.<ext>` with an `<id>.json`
+  holding the name, the date and the file; a rename rewrites the JSON only. A name starts as the file's name, a row's
+  menu renames or deletes it, and its play button plays through the app's one player. A production is no song: it has
+  no lyrics, tags or stems, is not in the database and is not pushed to Android.
 - **A file server can feed the import**: Settings connects one FTPS or SFTP server (`docs/server.md`), and Songs' + menu then
   offers it. The import sheet browses folders and ticks audio files; they are downloaded and imported as picked files.
   "Missing song" in the same menu asks for an artist and a title and adds them to `MISSING-SONGS.md` on the server.

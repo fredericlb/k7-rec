@@ -10,6 +10,9 @@ final class ShareTests: XCTestCase {
         model.looksUpLyrics = false
         let url = URL(fileURLWithPath: "/tmp/jam.m4a")
         await model.openShared(url)
+        XCTAssertEqual(model.pendingShare, url)
+        await model.keepShared(asProduction: false)
+        XCTAssertNil(model.pendingShare)
         XCTAssertEqual(library.imported, [url])
         XCTAssertEqual(model.sharedSong, library.songs.first { $0.title == "jam" }?.id)
         XCTAssertNotNil(model.sharedSong)
