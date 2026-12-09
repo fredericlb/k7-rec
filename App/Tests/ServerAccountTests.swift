@@ -33,6 +33,24 @@ final class ServerAccountTests: XCTestCase {
         XCTAssertEqual(a.productionsFolder, "./Productions")
     }
 
+    func testAPublishedMP3PlaysAtTheListenPageUnderItsUserAndFolder() async {
+        let a = account()
+        (a.kind, a.host, a.user, a.password) = (.sftp, "play.k7.rocks", "mahrave", "pw")
+        await a.connect()
+        XCTAssertEqual(a.listenURL(ofRemote: "My Mix v2.mp3")?.absoluteString, "https://play.k7.rocks/song/mahrave/Productions/My%20Mix%20v2")
+        XCTAssertNil(a.listenURL(ofRemote: "My Mix v2.m4a"), "the page plays mp3 only")
+    }
+
+    func testTheUsersHomeFolderIsTheRootOfItsAddress() async {
+        var files = FakeRemoteFiles()
+        files.tree["/home/mahrave/Live"] = []
+        let a = ServerAccount(files: files, defaults: defaults, secrets: MemorySecrets())
+        (a.kind, a.host, a.user, a.password, a.folder) = (.sftp, "play.k7.rocks", "mahrave", "pw", "/home/mahrave/Live")
+        XCTAssertNil(a.listenURL(ofRemote: "a.mp3"), "nothing is shown before a login is kept")
+        await a.connect()
+        XCTAssertEqual(a.listenURL(ofRemote: "a.mp3")?.path, "/song/mahrave/Live/Productions/a")
+    }
+
     func testALoginThatWorksIsKeptAndItsPasswordGoesToTheSecretStore() async {
         let secrets = MemorySecrets()
         let a = account(secrets: secrets)

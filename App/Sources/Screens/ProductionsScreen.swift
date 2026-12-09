@@ -52,6 +52,7 @@ struct ProductionsScreen: View {
     private func row(_ production: Production) -> some View {
         let id = Self.playID(production.id, production.latest)
         let playing = model.player.loadedID == id && model.player.isPlaying
+        let link = production.published ? production.latest.remote.flatMap { model.server.listenURL(ofRemote: $0) } : nil
         return HStack(spacing: 10) {
             Button { model.togglePlay(id: id, url: production.latest.audioURL) } label: {
                 Image(systemName: playing ? "pause.fill" : "play.fill")
@@ -62,10 +63,15 @@ struct ProductionsScreen: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(playing ? "Pause" : "Play")
-            RowLabel(title: production.name, second: Self.second(production, syncing: model.productionsSyncing), chevron: false) { EmptyView() }
+            VStack(alignment: .leading, spacing: 2) {
+                RowLabel(title: production.name, second: Self.second(production, syncing: model.productionsSyncing), chevron: false) { EmptyView() }
+                if let link { Link(link.absoluteString, destination: link).font(.system(size: 13)).foregroundStyle(k7.accentIcon).lineLimit(1).truncationMode(.middle) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.leading, 14).padding(.trailing, K7Space.s16)
         .contextMenu {
+            if let link { Button("Copy link", systemImage: "link") { UIPasteboard.general.string = link.absoluteString } }
             Button("Add a version", systemImage: "plus.circle") { versionTarget = production; picking = true }
             if production.versions.count > 1 { Button("Versions", systemImage: "clock.arrow.circlepath") { listing = production } }
             if production.published {
