@@ -1,4 +1,4 @@
-// ScoreSheet.kt: a MusicXML sheet drawn by Verovio, with floating controls: play, part, transpose, zoom (docs/score.md).
+// ScoreSheet.kt: a MusicXML sheet drawn by Verovio, with floating controls: play, part, zoom; the song's transposition moves it (docs/score.md).
 package rocks.k7.rec.android.ui
 
 import androidx.compose.foundation.background
@@ -35,22 +35,19 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import rocks.k7.rec.android.ScoreEngine
 import rocks.k7.rec.text.MusicXml
-import rocks.k7.rec.text.ScoreView.TRANSPOSE_MAX
-import rocks.k7.rec.text.ScoreView.TRANSPOSE_MIN
-import rocks.k7.rec.text.ScoreView.formatTranspose
 import rocks.k7.rec.text.ScoreView.openingScale
 import rocks.k7.rec.text.ScoreView.zoomStep
 import java.io.File
 
 @Composable
-fun ScoreSheet(file: File) {
+/** `transpose` is the song's own, set on its page; the score has no control of its own. */
+fun ScoreSheet(file: File, transpose: Int) {
     val context = LocalContext.current
     val engine = remember(file) { ScoreEngine(context) }
     DisposableEffect(engine) { onDispose { engine.destroy() } }
     var whole by remember(file) { mutableStateOf<String?>(null) }
     var parts by remember(file) { mutableStateOf<List<MusicXml.Part>>(emptyList()) }
     var part by remember(file) { mutableStateOf<Int?>(null) }
-    var transpose by remember(file) { mutableIntStateOf(0) }
     var scale by remember(file) { mutableDoubleStateOf(0.0) }
     var readFailure by remember(file) { mutableStateOf<String?>(null) }
     var menu by remember { mutableStateOf(false) }
@@ -94,9 +91,6 @@ fun ScoreSheet(file: File) {
                     parts.forEachIndexed { i, p -> DropdownMenuItem(text = { Text(p.name) }, onClick = { part = i; menu = false }) }
                 }
             }
-            ScoreButton("−", "Transpose down", true) { transpose = maxOf(transpose - 1, TRANSPOSE_MIN) }
-            Text(formatTranspose(transpose), color = K7.text, modifier = Modifier.padding(horizontal = 4.dp))
-            ScoreButton("+", "Transpose up", true) { transpose = minOf(transpose + 1, TRANSPOSE_MAX) }
             ScoreButton("A−", "Zoom out", true) { scale = zoomStep(scale, -1) }
             ScoreButton("A+", "Zoom in", true) { scale = zoomStep(scale, 1) }
         }

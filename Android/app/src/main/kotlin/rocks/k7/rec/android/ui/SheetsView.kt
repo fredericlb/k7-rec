@@ -55,7 +55,7 @@ import rocks.k7.rec.text.SheetKind
 import java.io.File
 
 @Composable
-fun SheetsView(sheets: List<SongFile>, fileOf: (SongFile) -> File?) {
+fun SheetsView(sheets: List<SongFile>, transpose: Int, fileOf: (SongFile) -> File?) {
     var picked by rememberSaveable(sheets.map { it.id }) { mutableStateOf<String?>(null) }
     val sheet = sheets.firstOrNull { it.id == picked } ?: sheets.firstOrNull() ?: return
     Column(Modifier.fillMaxSize()) {
@@ -73,7 +73,7 @@ fun SheetsView(sheets: List<SongFile>, fileOf: (SongFile) -> File?) {
             if (file == null) Text("This sheet has not arrived yet.", color = K7.textSecondary, modifier = Modifier.padding(16.dp))
             else when (SheetKind.of(sheet.name.ifEmpty { sheet.path })) {
                 SheetKind.Pdf -> PdfSheet(file)
-                SheetKind.Score -> ScoreSheet(file)
+                SheetKind.Score -> ScoreSheet(file, transpose)
                 SheetKind.Image -> ImageSheet(file)
             }
         }

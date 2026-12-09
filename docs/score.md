@@ -38,7 +38,7 @@ in `sheets/` opens with the same notation it had there.
 | the menu changes what is drawn, never what is played | the part read alone is still heard in its arrangement |
 | the whole file is loaded for the MIDI, then the part for the page | a toolkit holds one file at a time; both share one timing |
 | an unnamed part is "Part n" | many exports leave `part-name` empty |
-| transposition is Verovio's, in semitones, ±12 | the drawing and the sound move together |
+| the score has no transposition of its own: it follows the song's, which Verovio applies | the drawing, the sound, the chords and the song's audio share one key |
 | it opens at 100 % on a phone, 125 % on a tablet, 150 % wider | notes read at arm's length; the ladder goes from 50 % to 200 % |
 | a new width wraps the systems again | a rotation is a new layout, never a page turn |
 | the controls float in the bottom-right corner | a bar would take a system's height on a phone |

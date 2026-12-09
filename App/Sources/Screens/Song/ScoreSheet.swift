@@ -1,22 +1,23 @@
 // A MusicXML sheet: Verovio draws it in a web view, the score player plays its MIDI with the sounding
-// notes lit, and floating controls play, pick a part, transpose and zoom (docs/score.md).
+// notes lit, and floating controls play, pick a part and zoom; the song's transposition moves it (docs/score.md).
 import SwiftUI
 import WebKit
 
 struct ScoreSheet: View {
     @Environment(AppModel.self) private var model
     let url: URL
+    let songID: String
     @State private var engine = ScoreEngine()
     @State private var whole: String?
     @State private var parts: [MusicXML.Part] = []
     /// The part drawn alone, nil for all of them.
     @State private var part: Int?
-    @State private var transpose = 0
+    /// The song's own transposition, set on its page; the score has none of its own.
+    private var transpose: Int { model.prefs.transpose(of: songID) }
     @State private var scale: Double?
     @State private var failure: String?
 
     static let zoomSteps: [Double] = [0.5, 0.75, 1, 1.25, 1.5, 2]
-    static let transposeRange = -12...12
     private var playing: Bool { model.scorePlayer.isPlaying && engine.ready }
 
     var body: some View {
@@ -56,12 +57,6 @@ struct ScoreSheet: View {
                 } label: { Image(systemName: "person.2").target() }
                     .accessibilityLabel("Part")
             }
-            Button { transpose = max(transpose - 1, Self.transposeRange.lowerBound) } label: { Image(systemName: "minus").target() }
-                .accessibilityLabel("Transpose down")
-            Text(Self.formatTranspose(transpose)).monospacedDigit().frame(minWidth: 28)
-                .accessibilityLabel("Transposition \(transpose) semitones")
-            Button { transpose = min(transpose + 1, Self.transposeRange.upperBound) } label: { Image(systemName: "plus").target() }
-                .accessibilityLabel("Transpose up")
             Button { scale = Self.step(scale ?? 1, by: -1) } label: { Image(systemName: "minus.magnifyingglass").target() }
                 .accessibilityLabel("Zoom out")
             Button { scale = Self.step(scale ?? 1, by: 1) } label: { Image(systemName: "plus.magnifyingglass").target() }
@@ -113,9 +108,6 @@ struct ScoreSheet: View {
     static func step(_ current: Double, by dir: Int) -> Double {
         dir > 0 ? zoomSteps.first { $0 > current + 1e-9 } ?? zoomSteps.last! : zoomSteps.last { $0 < current - 1e-9 } ?? zoomSteps[0]
     }
-
-    /// A shift as a musician reads it: 0, ♯2, ♭3.
-    static func formatTranspose(_ n: Int) -> String { n == 0 ? "0" : (n > 0 ? "♯" : "♭") + "\(abs(n))" }
 }
 
 /// The web view and the page's script; it holds the state the page reports.

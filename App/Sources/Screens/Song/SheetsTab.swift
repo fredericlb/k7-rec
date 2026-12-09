@@ -24,7 +24,7 @@ struct SheetsTab: View {
                 Divider()
             }
             if let sheet = picked {
-                SheetViewer(url: sheet.url).id(sheet.id)
+                SheetViewer(url: sheet.url, songID: song.id).id(sheet.id)
                     .overlay(alignment: .topTrailing) {
                         if lone {
                             HStack {
@@ -40,7 +40,7 @@ struct SheetsTab: View {
             }
         }
         .fullScreenCover(isPresented: $fullScreen) {
-            if let sheet = picked { FullScreenSheet(sheet: sheet) { fullScreen = false }.environment(model) }
+            if let sheet = picked { FullScreenSheet(sheet: sheet, songID: song.id) { fullScreen = false }.environment(model) }
         }
         .confirmationDialog("Remove this sheet?", isPresented: $confirmRemove, titleVisibility: .visible) {
             Button("Remove", role: .destructive) {
@@ -79,10 +79,11 @@ struct SheetsTab: View {
 /// One sheet over the whole screen, with a button that shrinks it back.
 private struct FullScreenSheet: View {
     let sheet: SongSheet
+    let songID: String
     let close: () -> Void
 
     var body: some View {
-        SheetViewer(url: sheet.url).id(sheet.id).ignoresSafeArea(edges: .bottom)
+        SheetViewer(url: sheet.url, songID: songID).id(sheet.id).ignoresSafeArea(edges: .bottom)
             .overlay(alignment: .topTrailing) {
                 Button(action: close) { Image(systemName: "arrow.down.right.and.arrow.up.left").target() }
                     .buttonStyle(.glass).padding()
@@ -94,11 +95,13 @@ private struct FullScreenSheet: View {
 /// A PDF through PDFKit, a MusicXML score through Verovio, an image in a zooming scroll view; the kind is told by the file's extension.
 struct SheetViewer: View {
     let url: URL
+    /// The song the sheet belongs to: a score is played and drawn in that song's transposition.
+    let songID: String
 
     var body: some View {
         switch SheetKind(url: url) {
         case .pdf: PDFSheet(url: url)
-        case .score: ScoreSheet(url: url)
+        case .score: ScoreSheet(url: url, songID: songID)
         case .image: ZoomableImage(url: url)
         }
     }

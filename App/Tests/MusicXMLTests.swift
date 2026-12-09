@@ -65,7 +65,6 @@ final class MusicXMLTests: XCTestCase {
         XCTAssertEqual(ScoreSheet.openingScale(width: 390), 1)
         XCTAssertEqual(ScoreSheet.openingScale(width: 800), 1.25)
         XCTAssertEqual(ScoreSheet.openingScale(width: 1200), 1.5)
-        XCTAssertEqual(ScoreSheet.formatTranspose(-3), "♭3")
     }
 
     /// A zip of (name, text, deflated) entries, as a MusicXML editor writes an .mxl.

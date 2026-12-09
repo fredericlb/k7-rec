@@ -107,7 +107,7 @@ fun SongScreen(model: LibraryModel, song: Song, onTakes: () -> Unit, onBack: () 
                     }
                 } else Empty("No chords for this song.")
                 SongTab.Lyrics -> if (texts.hasLyrics) LyricsView(texts.lyrics, active, seekToLine) else Empty("No lyrics for this song.")
-                SongTab.Sheets -> if (sheets.isNotEmpty()) SheetsView(sheets) { model.songFile(it.path) } else Empty("No sheets for this song.")
+                SongTab.Sheets -> if (sheets.isNotEmpty()) SheetsView(sheets, semitones) { model.songFile(it.path) } else Empty("No sheets for this song.")
                 SongTab.Info -> InfoView(song, remember(song.id) { model.mirror.files(song.id) }, { model.songFile(it.path)?.isFile == true },
                     remember(song.id) { model.mirror.takes(song.id).size }, audio.hasStems, audio.hasInstrumental)
                 SongTab.Tab -> if (texts.hasTabs) TabView(texts.tabs) else Empty("No tab for this song.")

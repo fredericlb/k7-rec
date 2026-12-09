@@ -100,7 +100,5 @@ class ScoreViewTest {
         assertEquals(1.0, ScoreView.openingScale(390f))
         assertEquals(1.25, ScoreView.openingScale(800f))
         assertEquals(1.5, ScoreView.openingScale(1200f))
-        assertEquals("♭3", ScoreView.formatTranspose(-3))
-        assertEquals("0", ScoreView.formatTranspose(0))
     }
 }
