@@ -17,6 +17,14 @@ final class ServerAccountTests: XCTestCase {
         ServerAccount(files: FakeRemoteFiles(fails: fails), defaults: defaults, secrets: secrets)
     }
 
+    func testAPortTypedWithTheAddressIsTheServersPort() async {
+        let a = account()
+        (a.host, a.user, a.password) = ("play.k7.rocks:2222", "me", "pw")
+        await a.connect()
+        XCTAssertEqual(a.account?.host, "play.k7.rocks")
+        XCTAssertEqual(a.account?.port, 2222)
+    }
+
     func testALoginThatWorksIsKeptAndItsPasswordGoesToTheSecretStore() async {
         let secrets = MemorySecrets()
         let a = account(secrets: secrets)

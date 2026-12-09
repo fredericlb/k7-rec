@@ -22,6 +22,8 @@ The user can connect one file server in Settings, by FTPS or SFTP; with one conn
   identity check. It is off by default and kept per server.
 - **SFTP uses Citadel** (`Packages/RehearsalSFTP`, MIT, on Apple's SwiftNIO SSH), the one third-party library beyond
   GRDB and Yams, because Apple ships no SSH client. A password is the login; keys are not offered yet.
+  Its client needs a MAC in common with the server even with an AEAD cipher, and offers only `hmac-sha2-256`: a
+  server whose `MACs` lists only the `-etm` ones fails the key exchange (`NIOSSHError`) before any login.
 - **An SFTP host key is pinned at the first login** (trust on first use) and shown in Settings; a login that meets
   another key is refused, since that is what a man in the middle looks like. Disconnect forgets the key.
 - **A passive FTPS data connection goes to the control connection's host**, never to the address the server

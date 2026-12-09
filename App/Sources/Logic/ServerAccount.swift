@@ -55,7 +55,12 @@ final class ServerAccount {
 
     /// Logs in and opens the folder; keeps the settings only when both work.
     func connect() async {
-        let name = host.trimmingCharacters(in: .whitespacesAndNewlines)
+        var name = host.trimmingCharacters(in: .whitespacesAndNewlines)
+        // "host:2222" in the address field sets the port too.
+        if name.filter({ $0 == ":" }).count == 1, let cut = name.firstIndex(of: ":"), Int(name[name.index(after: cut)...]) != nil {
+            port = String(name[name.index(after: cut)...])
+            name = String(name[..<cut])
+        }
         guard !name.isEmpty else { failure = "Enter the server's address."; return }
         guard let number = Int(port), (1...65535).contains(number) else { failure = "The port is a number from 1 to 65535."; return }
         var wanted = RemoteAccount(
