@@ -195,13 +195,18 @@ final class AppModel {
         pendingShare = url
     }
 
-    /// Keeps the shared file as a song (imported, then opened) or as a production (copied, named for the file).
-    func keepShared(asProduction: Bool) async {
-        guard let url = pendingShare else { return }
+    enum ShareChoice { case song, production, version(of: Production) }
+
+    /// Keeps the shared file as a song (imported, then opened), as a production (copied, named for the file) or as the
+    /// next version of one; the choice is made on `url`, which the dialog held, since `pendingShare` is cleared by then.
+    func keepShared(_ url: URL, as choice: ShareChoice) async {
         pendingShare = nil
-        if asProduction {
+        switch choice {
+        case .production:
             if let failure = productions.add([url]) { notice = failure } else { sharedProduction = true }
-        } else {
+        case .version(let production):
+            if let failure = productions.addVersion(url, to: production) { notice = failure } else { sharedProduction = true }
+        case .song:
             await library.refresh()
             let known = Set(library.songs.map(\.id))
             await importURLs([url])
@@ -211,9 +216,9 @@ final class AppModel {
     }
 
     /// The user turned a shared file down; iOS's Inbox copy goes.
-    func dropShared() {
-        if let url = pendingShare { Self.dropInboxCopy(url) }
+    func dropShared(_ url: URL) {
         pendingShare = nil
+        Self.dropInboxCopy(url)
     }
 
     /// A song the user makes without audio: no playing, and its lyrics are not looked up (docs/app.md); it opens.

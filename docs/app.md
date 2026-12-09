@@ -166,15 +166,17 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
   bar's overflow.
 - **Another app can feed the import**: the app declares `public.audio` as a document type it views, at the
   Alternate rank (it never becomes the default player), so iOS lists K7 REC in an audio file's share sheet and
-  Open in, and the Mac in Finder's Open With. A dialog asks whether the file is a production or a song: a song goes
-  through the same import as a picked file and opens on its page, a production is copied into Productions. A file
+  Open in, and the Mac in Finder's Open With. A dialog asks whether the file is a new production, a new version of a production already there (a second list
+  names it) or a song: a song goes through the same import as a picked file and opens on its page. A file
   iOS could not open in place arrives as a copy in `Documents/Inbox`, which is removed once handled. No share extension: it would run apart from the app's store and its iCloud container;
   the Mac's Share menu, which lists only extensions, does not offer K7 REC.
-- **Productions are named audio files, kept as they are.** The plus in Productions picks audio files, which are copied
-  into `Productions/` beside Songs and Takes (so they follow the iCloud container) as `<id>.<ext>` with an `<id>.json`
-  holding the name, the date and the file; a rename rewrites the JSON only. A name starts as the file's name, a row's
-  menu renames or deletes it, and its play button plays through the app's one player. A production is no song: it has
-  no lyrics, tags or stems, is not in the database and is not pushed to Android.
+- **Productions are named audio files with versions.** The plus in Productions picks audio files, each copied into
+  `Productions/` beside Songs and Takes (so they follow the iCloud container) as `<id>-<n>.<ext>`, with an `<id>.json`
+  holding the name and each version's number, date and file; a rename rewrites the JSON only. A name starts as the
+  file's name. **A production is updated by a new version**, numbered from 1 and never replacing an older file: the row
+  plays the latest and shows "v3 · date" once there is more than one, and its menu's Versions lists them, the latest
+  first, each playable, so an earlier one can be heard again. The menu also adds a version, renames and deletes (the
+  production with every version). A production is no song: no lyrics, tags or stems, not in the database, not pushed to Android.
 - **A file server can feed the import**: Settings connects one FTPS or SFTP server (`docs/server.md`), and Songs' + menu then
   offers it. The import sheet browses folders and ticks audio files; they are downloaded and imported as picked files.
   "Missing song" in the same menu asks for an artist and a title and adds them to `MISSING-SONGS.md` on the server.

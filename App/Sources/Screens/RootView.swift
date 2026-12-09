@@ -20,6 +20,8 @@ struct RootView: View {
     @State private var tab: AppTab = DebugLaunch.appTab ?? .songs
     /// Bumped when the tab in front is picked again, which takes that tab back to its list.
     @State private var resets: [AppTab: Int] = [:]
+    /// A shared file waiting for the production it is a new version of.
+    @State private var versionFor: URL?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var metrics: Metrics { Metrics(sizeClass) }
@@ -66,11 +68,16 @@ struct RootView: View {
             withAnimation(.bouncy(duration: 0.5, extraBounce: 0.15)) { tab = .productions }
             model.songsInFront = false
         }
-        .confirmationDialog("Add this audio file to", isPresented: Binding(get: { model.pendingShare != nil }, set: { if !$0 { model.dropShared() } }), titleVisibility: .visible) {
-            Button("Productions") { Task { await model.keepShared(asProduction: true) } }
-            Button("Songs") { Task { await model.keepShared(asProduction: false) } }
-            Button("Cancel", role: .cancel) {}
-        } message: { Text(model.pendingShare?.deletingPathExtension().lastPathComponent ?? "") }
+        .confirmationDialog("Add this audio file to", isPresented: Binding(get: { model.pendingShare != nil }, set: { _ in }), titleVisibility: .visible, presenting: model.pendingShare) { url in
+            Button("A new production") { Task { await model.keepShared(url, as: .production) } }
+            if !model.productions.productions.isEmpty { Button("A production as a new version") { model.pendingShare = nil; versionFor = url } }
+            Button("Songs") { Task { await model.keepShared(url, as: .song) } }
+            Button("Cancel", role: .cancel) { model.dropShared(url) }
+        } message: { url in Text(url.deletingPathExtension().lastPathComponent) }
+        .confirmationDialog("New version of", isPresented: Binding(get: { versionFor != nil }, set: { _ in }), titleVisibility: .visible, presenting: versionFor) { url in
+            ForEach(model.productions.productions) { p in Button(p.name) { versionFor = nil; Task { await model.keepShared(url, as: .version(of: p)) } } }
+            Button("Cancel", role: .cancel) { versionFor = nil; model.dropShared(url) }
+        }
         .sheet(isPresented: Bindable(model).recorderOpen) { RecordingScreen().environment(model) }
         .alert("K7 REC", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
             Button("OK") {}

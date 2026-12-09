@@ -1,4 +1,4 @@
-// The Productions list: audio files the user added, each with a name and a play button; the row's menu renames or removes it.
+// The Productions list: each row plays its latest version; the row's menu adds a version, lists the older ones, renames or removes it.
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -7,6 +7,9 @@ struct ProductionsScreen: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var metrics: Metrics { Metrics(sizeClass) }
     @State private var picking = false
+    /// The production a picked file becomes the next version of; nil when the file is a new production.
+    @State private var versionTarget: Production?
+    @State private var listing: Production?
     @State private var renaming: Production?
     @State private var newName = ""
 
@@ -27,12 +30,15 @@ struct ProductionsScreen: View {
             .k7Header("Productions", subtitle: count(model.productions.productions.count, "production"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { picking = true } label: { Image(systemName: "plus") }.accessibilityLabel("Add production")
+                    Button { versionTarget = nil; picking = true } label: { Image(systemName: "plus") }.accessibilityLabel("Add production")
                 }
             }
             .fileImporter(isPresented: $picking, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
-                if case .success(let urls) = result, let failure = model.productions.add(urls) { model.notice = failure }
+                guard case .success(let urls) = result else { return }
+                let failure = versionTarget.flatMap { target in urls.first.flatMap { model.productions.addVersion($0, to: target) } } ?? (versionTarget == nil ? model.productions.add(urls) : nil)
+                if let failure { model.notice = failure }
             }
+            .sheet(item: $listing) { VersionsSheet(production: $0).environment(model) }
             .alert("Rename", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Name", text: $newName)
                 Button("Cancel", role: .cancel) {}
@@ -43,10 +49,10 @@ struct ProductionsScreen: View {
     }
 
     private func row(_ production: Production) -> some View {
-        let id = "production-" + production.id
+        let id = Self.playID(production.id, production.latest)
         let playing = model.player.loadedID == id && model.player.isPlaying
         return HStack(spacing: 10) {
-            Button { model.togglePlay(id: id, url: production.audioURL) } label: {
+            Button { model.togglePlay(id: id, url: production.latest.audioURL) } label: {
                 Image(systemName: playing ? "pause.fill" : "play.fill")
                     .font(.system(size: 18)).foregroundStyle(k7.accentIcon)
                     .frame(width: K7Size.touch, height: K7Size.touch)
@@ -55,15 +61,63 @@ struct ProductionsScreen: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(playing ? "Pause" : "Play")
-            RowLabel(title: production.name, second: production.added.formatted(date: .abbreviated, time: .omitted), chevron: false) { EmptyView() }
+            RowLabel(title: production.name, second: Self.second(production), chevron: false) { EmptyView() }
         }
         .padding(.leading, 14).padding(.trailing, K7Space.s16)
         .contextMenu {
+            Button("Add a version", systemImage: "plus.circle") { versionTarget = production; picking = true }
+            if production.versions.count > 1 { Button("Versions", systemImage: "clock.arrow.circlepath") { listing = production } }
             Button("Rename", systemImage: "pencil") { newName = production.name; renaming = production }
             Button("Delete", systemImage: "trash", role: .destructive) {
-                if model.player.loadedID == id { model.player.unload() }
+                if let loaded = model.player.loadedID, loaded.hasPrefix("production-" + production.id) { model.player.unload() }
                 model.productions.delete(production)
             }
         }
+    }
+
+    static func playID(_ id: String, _ version: ProductionVersion) -> String { "production-\(id)-\(version.number)" }
+
+    /// "v3 · 12 Dec 2026" once a production has more than one version, the date alone before.
+    static func second(_ p: Production) -> String {
+        let date = p.added.formatted(date: .abbreviated, time: .omitted)
+        return p.versions.count > 1 ? "v\(p.latest.number) · \(date)" : date
+    }
+}
+
+/// Every version of a production, the latest first, each with a play button to hear an earlier one again.
+private struct VersionsSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let production: Production
+
+    var body: some View {
+        NavigationStack {
+            // The library's copy, so a version added while the sheet is open shows.
+            let current = model.productions.productions.first { $0.id == production.id } ?? production
+            ScrollView {
+                CardRows(items: Array(current.versions.reversed()), separatorInset: 68) { v in
+                    let id = ProductionsScreen.playID(current.id, v)
+                    let playing = model.player.loadedID == id && model.player.isPlaying
+                    HStack(spacing: 10) {
+                        Button { model.togglePlay(id: id, url: v.audioURL) } label: {
+                            Image(systemName: playing ? "pause.fill" : "play.fill")
+                                .font(.system(size: 18)).foregroundStyle(k7.accentIcon)
+                                .frame(width: K7Size.touch, height: K7Size.touch)
+                                .background(k7.accentTile, in: Circle())
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(playing ? "Pause version \(v.number)" : "Play version \(v.number)")
+                        RowLabel(title: "Version \(v.number)" + (v == current.latest ? " (latest)" : ""), second: v.added.formatted(date: .abbreviated, time: .shortened), chevron: false) { EmptyView() }
+                    }
+                    .padding(.leading, 14).padding(.trailing, K7Space.s16)
+                }
+                .padding(.horizontal, K7Space.s16).padding(.top, 8)
+            }
+            .screenBackground()
+            .navigationTitle(current.name).navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+        }
+        .preferredColorScheme(.dark)
     }
 }
