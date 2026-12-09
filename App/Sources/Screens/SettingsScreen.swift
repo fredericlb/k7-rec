@@ -79,7 +79,7 @@ struct SettingsScreen: View {
                 Separator()
                 SettingRow("Server") { Value(server.host) }
                 Separator()
-                SettingRow("Folder") { Value(server.folder) }
+                SettingRow("Folder") { Value(server.folder == "." ? "Login folder" : server.folder) }
                 if let key = server.hostKey {
                     Separator()
                     SettingRow("Host key") { Value(key).font(.footnote) }
@@ -105,7 +105,7 @@ struct SettingsScreen: View {
                 Separator()
                 FieldRow(label: "Password", text: $server.password, placeholder: "Password", secure: true)
                 Separator()
-                FieldRow(label: "Folder", text: $server.folder, placeholder: "/")
+                FieldRow(label: "Folder", text: $server.folder, placeholder: server.kind == .sftp ? "Login folder" : "/")
                 if server.kind != .sftp {
                     Separator()
                     SettingRow("Accept an untrusted certificate") {

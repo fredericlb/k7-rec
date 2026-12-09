@@ -25,6 +25,14 @@ final class ServerAccountTests: XCTestCase {
         XCTAssertEqual(a.account?.port, 2222)
     }
 
+    func testAnSFTPLoginWithoutAFolderOpensWhereTheServerPutsIt() async {
+        let a = account()
+        (a.kind, a.host, a.user, a.password) = (.sftp, "nas", "me", "pw")
+        await a.connect()
+        XCTAssertEqual(a.account?.folder, ".")
+        XCTAssertEqual(a.productionsFolder, "./Productions")
+    }
+
     func testALoginThatWorksIsKeptAndItsPasswordGoesToTheSecretStore() async {
         let secrets = MemorySecrets()
         let a = account(secrets: secrets)

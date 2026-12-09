@@ -14,7 +14,8 @@ final class ServerAccount {
     var trustAnyCertificate = false
     var user = ""
     var password = ""
-    var folder = "/"
+    /// Empty means where the login opens: "/" for FTPS, "." for SFTP, whose "/" may be a root nobody can write.
+    var folder = ""
     private(set) var connected: Bool
     /// SFTP: the host key pinned at the first login.
     private(set) var hostKey: String?
@@ -39,7 +40,7 @@ final class ServerAccount {
             host = defaults.string(forKey: "server.host") ?? ""
             port = defaults.string(forKey: "server.port") ?? String(kind.defaultPort)
             user = defaults.string(forKey: "server.user") ?? ""
-            folder = defaults.string(forKey: "server.folder") ?? "/"
+            folder = defaults.string(forKey: "server.folder") ?? ""
             trustAnyCertificate = defaults.bool(forKey: "server.trust")
             hostKey = defaults.string(forKey: "server.hostKey")
             password = secrets.secret(for: Self.passwordKey) ?? ""
@@ -64,7 +65,7 @@ final class ServerAccount {
         guard !name.isEmpty else { failure = "Enter the server's address."; return }
         guard let number = Int(port), (1...65535).contains(number) else { failure = "The port is a number from 1 to 65535."; return }
         var wanted = RemoteAccount(
-            host: name, port: number, user: user.isEmpty ? "anonymous" : user, password: password, folder: folder.isEmpty ? "/" : folder,
+            host: name, port: number, user: user.isEmpty ? "anonymous" : user, password: password, folder: folder.isEmpty ? (kind == .sftp ? "." : "/") : folder,
             kind: kind, trustAnyCertificate: trustAnyCertificate)
         if kind == .sftp, user.trimmingCharacters(in: .whitespaces).isEmpty { failure = "Enter the user name."; return }
         busy = true

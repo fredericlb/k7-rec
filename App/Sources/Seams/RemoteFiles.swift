@@ -70,6 +70,8 @@ struct FakeRemoteFiles: RemoteFiles {
     var tree: [String: [RemoteEntry]] = [
         "/": [RemoteEntry(name: "Live", isFolder: true), RemoteEntry(name: "intro.mp3", isFolder: false, size: 4), RemoteEntry(name: "notes.txt", isFolder: false, size: 2)],
         "/Live": [RemoteEntry(name: "jam.flac", isFolder: false, size: 4)],
+        // An SFTP login folder, where the server puts the user.
+        ".": [],
     ]
 
     func hostKey(of account: RemoteAccount) async throws -> String? {

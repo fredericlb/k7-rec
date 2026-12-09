@@ -24,6 +24,12 @@ final class SFTPTests: XCTestCase {
     s.close()
   }
 
+  func testTheLoginFolderIsListedAsADot() async throws {
+    let s = try await open()
+    _ = try await s.list(".")
+    s.close()
+  }
+
   func testDownloadsAFileWholeAndReportsProgress() async throws {
     let s = try await open()
     let url = FileManager.default.temporaryDirectory.appendingPathComponent("dl-\(UUID().uuidString).mp3")
