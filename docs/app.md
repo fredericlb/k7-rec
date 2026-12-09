@@ -177,6 +177,15 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
   plays the latest and shows "v3 · date" once there is more than one, and its menu's Versions lists them, the latest
   first, each playable, so an earlier one can be heard again. The menu also adds a version, renames and deletes (the
   production with every version). A production is no song: no lyrics, tags or stems, not in the database, not pushed to Android.
+- **A production can be published when a file server is connected.** The row's menu offers "Publish to the server"
+  (and "Stop publishing" once it is), and the row then says "Published", "Sending…" or "Waiting to send". A published
+  production keeps every version on the server, in `Productions/` under the folder the login opens on, as
+  "Name v2.m4a"; a version is sent once, oldest first, and the server's name is kept in the production's JSON. It is
+  sent when the production is published, when a version is added or shared in, when the Productions tab shows and when
+  the app comes back to the front, so a server that was unreachable catches up. A name already used on the server by
+  another production gets the first characters of this one's id. Stopping publication keeps what the server holds
+  (the clients have no delete), a later rename does not rename the server's files, and a production is never read back
+  from the server.
 - **A file server can feed the import**: Settings connects one FTPS or SFTP server (`docs/server.md`), and Songs' + menu then
   offers it. The import sheet browses folders and ticks audio files; they are downloaded and imported as picked files.
   "Missing song" in the same menu asks for an artist and a title and adds them to `MISSING-SONGS.md` on the server.

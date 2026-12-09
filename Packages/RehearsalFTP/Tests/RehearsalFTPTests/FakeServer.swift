@@ -129,6 +129,8 @@ final class FakeFTPServer: @unchecked Sendable {
         loggedIn = named == server.user && arg == server.password
         try say(loggedIn ? "230 in" : "530 no")
       case "TYPE", "OPTS": try say("200 ok")
+      case "MKD":
+        if server.tree[arg] == nil { server.tree[arg] = .init(data: nil); try say("257 made") } else { try say("550 exists") }
       case "QUIT": try say("221 bye")
       case "EPSV":
         if data >= 0 { Darwin.close(data) }

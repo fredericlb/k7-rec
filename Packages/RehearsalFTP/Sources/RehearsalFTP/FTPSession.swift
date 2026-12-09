@@ -141,6 +141,9 @@ public final class FTPSession: @unchecked Sendable {
   /// Puts `data` at the end of the file, creating it when it is not there (`APPE`).
   public func append(_ data: Data, to path: String) async throws { try await send(data, "APPE", path) }
 
+  /// Makes a folder (`MKD`); a folder that is already there, or one the server refuses, is left to the upload that follows to report.
+  public func makeFolder(_ path: String) async throws { _ = try await command("MKD \(try Self.clean(path))") }
+
   /// Writes `data` as the whole file (`STOR`), replacing one that is there.
   public func upload(_ data: Data, to path: String) async throws { try await send(data, "STOR", path) }
 

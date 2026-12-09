@@ -48,7 +48,7 @@ struct RootView: View {
         .background(Backdrop())
         .preferredColorScheme(.dark)
         .onAppear { model.songsInFront = tab == .songs; if DebugLaunch.recorder { model.recorderOpen = true } }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { model.remote?.ensureRunning() } }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { model.remote?.ensureRunning(); Task { await model.syncProductions() } } }
         .onChange(of: model.stoppedTake) { _, id in
             // A stopped take opens on its page: the Takes tab comes forward, which pushes it.
             guard id != nil, tab != .takes else { return }

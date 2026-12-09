@@ -46,6 +46,8 @@ final class AppModel {
     var notice: String?
     /// The audio file the user added by hand or another app shared; Productions lists it by name.
     var productions = ProductionLibrary()
+    /// True while the published productions are being sent to the file server.
+    private(set) var productionsSyncing = false
     /// An audio file another app just shared, until the user says whether it is a song or a production.
     var pendingShare: URL?
     @ObservationIgnored private let deactivate: () -> Void
@@ -195,6 +197,38 @@ final class AppModel {
         pendingShare = url
     }
 
+    /// Sends every version of a published production the server does not hold yet, oldest first; it stops at the first
+    /// failure (said when `announce`, kept quiet when it is a retry) and the next try goes on from there.
+    func syncProductions(announce: Bool = false) async {
+        guard server.connected, !productionsSyncing else { return }
+        productionsSyncing = true
+        defer { productionsSyncing = false }
+        for production in productions.productions where production.published {
+            for version in production.pending {
+                let name = productions.remoteName(of: version, in: production)
+                do {
+                    try await server.uploadProduction(version.audioURL, as: name)
+                    productions.markUploaded(version.number, of: production, as: name)
+                } catch {
+                    if announce { notice = "\(production.name) could not be sent to the server: \(error.localizedDescription)" }
+                    return
+                }
+            }
+        }
+    }
+
+    /// Publishes a production, which sends its versions to the server now, or stops keeping it there.
+    func setPublished(_ published: Bool, for production: Production) async {
+        if let failure = productions.setPublished(published, for: production) { notice = failure; return }
+        if published { await syncProductions(announce: true) }
+    }
+
+    /// The next version of a production; a published one is sent to the server at once.
+    func addProductionVersion(_ url: URL, to production: Production) async {
+        if let failure = productions.addVersion(url, to: production) { notice = failure; return }
+        await syncProductions(announce: true)
+    }
+
     enum ShareChoice { case song, production, version(of: Production) }
 
     /// Keeps the shared file as a song (imported, then opened), as a production (copied, named for the file) or as the
@@ -205,7 +239,7 @@ final class AppModel {
         case .production:
             if let failure = productions.add([url]) { notice = failure } else { sharedProduction = true }
         case .version(let production):
-            if let failure = productions.addVersion(url, to: production) { notice = failure } else { sharedProduction = true }
+            if let failure = productions.addVersion(url, to: production) { notice = failure } else { sharedProduction = true; Task { await syncProductions(announce: true) } }
         case .song:
             await library.refresh()
             let known = Set(library.songs.map(\.id))

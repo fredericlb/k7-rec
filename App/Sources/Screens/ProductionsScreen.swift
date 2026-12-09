@@ -35,8 +35,9 @@ struct ProductionsScreen: View {
             }
             .fileImporter(isPresented: $picking, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
                 guard case .success(let urls) = result else { return }
-                let failure = versionTarget.flatMap { target in urls.first.flatMap { model.productions.addVersion($0, to: target) } } ?? (versionTarget == nil ? model.productions.add(urls) : nil)
-                if let failure { model.notice = failure }
+                if let target = versionTarget {
+                    if let url = urls.first { Task { await model.addProductionVersion(url, to: target) } }
+                } else if let failure = model.productions.add(urls) { model.notice = failure }
             }
             .sheet(item: $listing) { VersionsSheet(production: $0).environment(model) }
             .alert("Rename", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
@@ -44,7 +45,7 @@ struct ProductionsScreen: View {
                 Button("Cancel", role: .cancel) {}
                 Button("Save") { if let p = renaming, let failure = model.productions.rename(p, to: newName) { model.notice = failure } }
             }
-            .onAppear { model.productions.refresh() }
+            .onAppear { model.productions.refresh(); Task { await model.syncProductions() } }
         }
     }
 
@@ -61,12 +62,17 @@ struct ProductionsScreen: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(playing ? "Pause" : "Play")
-            RowLabel(title: production.name, second: Self.second(production), chevron: false) { EmptyView() }
+            RowLabel(title: production.name, second: Self.second(production, syncing: model.productionsSyncing), chevron: false) { EmptyView() }
         }
         .padding(.leading, 14).padding(.trailing, K7Space.s16)
         .contextMenu {
             Button("Add a version", systemImage: "plus.circle") { versionTarget = production; picking = true }
             if production.versions.count > 1 { Button("Versions", systemImage: "clock.arrow.circlepath") { listing = production } }
+            if production.published {
+                Button("Stop publishing", systemImage: "icloud.slash") { Task { await model.setPublished(false, for: production) } }
+            } else if model.server.connected {
+                Button("Publish to the server", systemImage: "icloud.and.arrow.up") { Task { await model.setPublished(true, for: production) } }
+            }
             Button("Rename", systemImage: "pencil") { newName = production.name; renaming = production }
             Button("Delete", systemImage: "trash", role: .destructive) {
                 if let loaded = model.player.loadedID, loaded.hasPrefix("production-" + production.id) { model.player.unload() }
@@ -78,9 +84,11 @@ struct ProductionsScreen: View {
     static func playID(_ id: String, _ version: ProductionVersion) -> String { "production-\(id)-\(version.number)" }
 
     /// "v3 · 12 Dec 2026" once a production has more than one version, the date alone before.
-    static func second(_ p: Production) -> String {
+    static func second(_ p: Production, syncing: Bool = false) -> String {
         let date = p.added.formatted(date: .abbreviated, time: .omitted)
-        return p.versions.count > 1 ? "v\(p.latest.number) · \(date)" : date
+        var line = p.versions.count > 1 ? "v\(p.latest.number) · \(date)" : date
+        if p.published { line += p.pending.isEmpty ? " · Published" : syncing ? " · Sending…" : " · Waiting to send" }
+        return line
     }
 }
 
@@ -108,7 +116,7 @@ private struct VersionsSheet: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(playing ? "Pause version \(v.number)" : "Play version \(v.number)")
-                        RowLabel(title: "Version \(v.number)" + (v == current.latest ? " (latest)" : ""), second: v.added.formatted(date: .abbreviated, time: .shortened), chevron: false) { EmptyView() }
+                        RowLabel(title: "Version \(v.number)" + (v == current.latest ? " (latest)" : ""), second: v.added.formatted(date: .abbreviated, time: .shortened) + (v.remote == nil ? "" : " · On the server"), chevron: false) { EmptyView() }
                     }
                     .padding(.leading, 14).padding(.trailing, K7Space.s16)
                 }

@@ -10,7 +10,8 @@ The user can connect one file server in Settings, by FTPS or SFTP; with one conn
 - **FTPS is a client of our own** (`Packages/RehearsalFTP`). iOS has no FTP client left (URLSession dropped it).
   It speaks login, `PBSZ 0` and `PROT P` (the listings and the files are encrypted too), passive transfers (`EPSV`,
   then `PASV`), `MLSD` for listings with `LIST` as the fallback (Unix and DOS styles), `RETR` for files, and one way
-  to write: `STOR` and `APPE`, used only for the missing-songs list. No delete, no rename.
+  to write: `STOR` and `APPE` (the missing-songs list), `STOR` of a published production's versions, and `MKD` for
+  their folder. No delete, no rename.
 - **TLS runs on SecureTransport over BSD sockets**, not Network.framework: `AUTH TLS` upgrades a connection that is
   already open, which Network.framework cannot do, and servers such as FileZilla Server and ProFTPD require a data
   connection to resume the control connection's TLS session, which only SecureTransport's peer id allows. Apple
@@ -37,6 +38,9 @@ The user can connect one file server in Settings, by FTPS or SFTP; with one conn
   "- Artist - Title", blanks collapsed so a line break cannot split it. The line is added at the end of the file, so
   another writer's lines are never overwritten; the file is created with a title when it is not there, and a file that
   does not end with a line break gets one first. Both an artist and a title are required.
+- **Published productions are uploaded here too** (`docs/app.md`, "Productions"): the file is mapped, not read, so a
+  mix of tens of megabytes is not held twice; the folder `Productions/` is made when it is not there (an existing one
+  or a refused `MKD` is left to the upload to report), and a file of the same name is replaced.
 - **A stalled connection is cut after 20 seconds without a byte**; the pending call then throws.
 - **Local Network permission**: a server on the LAN triggers iOS's prompt, with the text in `Info.plist`.
 

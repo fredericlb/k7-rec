@@ -96,6 +96,13 @@ public final class SFTPSession: @unchecked Sendable {
     }
   }
 
+  /// Makes a folder unless one of that name is already there.
+  public func makeFolder(_ path: String) async throws {
+    let parent = (path as NSString).deletingLastPathComponent, name = (path as NSString).lastPathComponent
+    if try await list(parent.isEmpty ? "/" : parent).contains(where: { $0.name == name }) { return }
+    try await call { sftp in try await sftp.createDirectory(atPath: path) }
+  }
+
   /// Writes `data` as the whole file, replacing one that is there.
   public func upload(_ data: Data, to path: String) async throws {
     try await write(data, to: path, flags: [.write, .create, .truncate], atEnd: false)

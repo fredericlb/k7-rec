@@ -10,6 +10,7 @@ struct ServerFiles: RemoteFiles {
         let list: (String) async throws -> [RemoteEntry]
         let download: (String, URL, @escaping @Sendable (Int64) -> Void) async throws -> Void
         let upload: (Data, String) async throws -> Void
+        let makeFolder: (String) async throws -> Void
         let append: (Data, String) async throws -> Void
         let close: () -> Void
     }
@@ -33,6 +34,15 @@ struct ServerFiles: RemoteFiles {
         try await session.download(path, url, progress)
     }
 
+    func upload(_ account: RemoteAccount, from url: URL, to path: String, makingFolder folder: String) async throws {
+        let session = try await Self.open(account)
+        defer { session.close() }
+        // Mapped, not read: a mix of tens of megabytes is not held in memory twice.
+        let data = try Data(contentsOf: url, options: .alwaysMapped)
+        try await session.makeFolder(folder)
+        try await session.upload(data, path)
+    }
+
     func append(_ account: RemoteAccount, path: String, text: String, header: String) async throws {
         let session = try await Self.open(account)
         defer { session.close() }
@@ -53,7 +63,7 @@ struct ServerFiles: RemoteFiles {
             return Open(
                 list: { try await s.list($0).map { RemoteEntry(name: $0.name, isFolder: $0.isDirectory, size: $0.size) } },
                 download: { try await s.download($0, to: $1, progress: $2) },
-                upload: { try await s.upload($0, to: $1) }, append: { try await s.append($0, to: $1) }, close: { s.close() })
+                upload: { try await s.upload($0, to: $1) }, makeFolder: { try await s.makeFolder($0) }, append: { try await s.append($0, to: $1) }, close: { s.close() })
         }
         let s = try await FTPSession.open(FTPConfig(
             host: a.host, port: a.port, user: a.user, password: a.password,
@@ -61,7 +71,7 @@ struct ServerFiles: RemoteFiles {
         return Open(
             list: { try await s.list($0).map { RemoteEntry(name: $0.name, isFolder: $0.isDirectory, size: $0.size) } },
             download: { try await s.download($0, to: $1, progress: $2) },
-            upload: { try await s.upload($0, to: $1) }, append: { try await s.append($0, to: $1) }, close: { s.close() })
+            upload: { try await s.upload($0, to: $1) }, makeFolder: { try await s.makeFolder($0) }, append: { try await s.append($0, to: $1) }, close: { s.close() })
     }
 
     private static func sftp(_ a: RemoteAccount) -> SFTPConfig {

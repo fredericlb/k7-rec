@@ -54,6 +54,8 @@ protocol RemoteFiles: Sendable {
     func list(_ account: RemoteAccount, path: String) async throws -> [RemoteEntry]
     /// Streams one file to `url`; `progress` gets the bytes so far.
     func download(_ account: RemoteAccount, path: String, to url: URL, progress: @escaping @Sendable (Int64) -> Void) async throws
+    /// Writes the file at `url` as the whole of `path`, making `folder` first when it is not there; a file already there is replaced.
+    func upload(_ account: RemoteAccount, from url: URL, to path: String, makingFolder folder: String) async throws
     /// Puts `text` at the end of the file, on a line of its own; a file that is not there is created, starting with `header`.
     func append(_ account: RemoteAccount, path: String, text: String, header: String) async throws
 }
@@ -63,6 +65,8 @@ struct FakeRemoteFiles: RemoteFiles {
     var fails = false
     /// What was appended, as (path, text), for a test to read.
     let appended = AppendLog()
+    /// What was uploaded, as (path, size), for a test to read.
+    let uploaded = AppendLog()
     var tree: [String: [RemoteEntry]] = [
         "/": [RemoteEntry(name: "Live", isFolder: true), RemoteEntry(name: "intro.mp3", isFolder: false, size: 4), RemoteEntry(name: "notes.txt", isFolder: false, size: 2)],
         "/Live": [RemoteEntry(name: "jam.flac", isFolder: false, size: 4)],
@@ -88,6 +92,11 @@ struct FakeRemoteFiles: RemoteFiles {
     func append(_ account: RemoteAccount, path: String, text: String, header: String) async throws {
         if fails { throw URLError(.cannotConnectToHost) }
         appended.add(path, text)
+    }
+
+    func upload(_ account: RemoteAccount, from url: URL, to path: String, makingFolder folder: String) async throws {
+        if fails { throw URLError(.cannotConnectToHost) }
+        uploaded.add(path, (try? Data(contentsOf: url).count).map(String.init) ?? "")
     }
 }
 

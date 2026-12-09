@@ -7,6 +7,8 @@ struct ProductionVersion: Identifiable, Hashable {
     let number: Int
     var added: Date
     var audioURL: URL
+    /// The file's name on the server once it is there, nil until then.
+    var remote: String?
     var id: Int { number }
 }
 
@@ -15,6 +17,10 @@ struct Production: Identifiable, Hashable {
     var name: String
     /// Oldest first, numbered from 1; never empty.
     var versions: [ProductionVersion]
+    /// Published: its versions are kept on the user's file server.
+    var published = false
+    /// The versions the server does not hold yet.
+    var pending: [ProductionVersion] { versions.filter { $0.remote == nil } }
     var latest: ProductionVersion { versions[versions.count - 1] }
     /// When the latest version came.
     var added: Date { latest.added }
@@ -27,11 +33,12 @@ final class ProductionLibrary {
     private(set) var productions: [Production] = []
     @ObservationIgnored private let folder: URL?
 
-    private struct VersionSide: Codable { var number: Int; var added: Double; var file: String }
+    private struct VersionSide: Codable { var number: Int; var added: Double; var file: String; var remote: String? }
     /// `file` and `added` alone are a production made before versions existed: version 1.
     private struct Sidecar: Codable {
         var name: String
         var versions: [VersionSide]?
+        var published: Bool?
         var added: Double?
         var file: String?
         var all: [VersionSide] { versions ?? [VersionSide(number: 1, added: added ?? 0, file: file ?? "")] }
@@ -48,10 +55,10 @@ final class ProductionLibrary {
             let versions = side.all.sorted { $0.number < $1.number }.compactMap { v -> ProductionVersion? in
                 let audio = folder.appendingPathComponent(v.file)
                 guard FileManager.default.fileExists(atPath: audio.path) else { return nil }
-                return ProductionVersion(number: v.number, added: Date(timeIntervalSince1970: v.added), audioURL: audio)
+                return ProductionVersion(number: v.number, added: Date(timeIntervalSince1970: v.added), audioURL: audio, remote: v.remote)
             }
             guard !versions.isEmpty else { return nil }
-            return Production(id: json.deletingPathExtension().lastPathComponent, name: side.name, versions: versions)
+            return Production(id: json.deletingPathExtension().lastPathComponent, name: side.name, versions: versions, published: side.published ?? false)
         }
         .sorted { ($0.added, $0.id) > ($1.added, $1.id) }
     }
@@ -77,8 +84,7 @@ final class ProductionLibrary {
         do {
             let number = (production.versions.map(\.number).max() ?? 0) + 1
             let file = try copyIn(url, as: "\(production.id)-\(number)")
-            let versions = production.versions.map { VersionSide(number: $0.number, added: $0.added.timeIntervalSince1970, file: $0.audioURL.lastPathComponent) }
-            try write(Sidecar(name: production.name, versions: versions + [VersionSide(number: number, added: Date().timeIntervalSince1970, file: file)]), id: production.id)
+            try write(Sidecar(name: production.name, versions: Self.sides(production) + [VersionSide(number: number, added: Date().timeIntervalSince1970, file: file)], published: production.published), id: production.id)
         } catch { return message(error, url) }
         refresh()
         return nil
@@ -89,8 +95,7 @@ final class ProductionLibrary {
     func rename(_ production: Production, to name: String) -> String? {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name != production.name else { return nil }
-        let versions = production.versions.map { VersionSide(number: $0.number, added: $0.added.timeIntervalSince1970, file: $0.audioURL.lastPathComponent) }
-        do { try write(Sidecar(name: name, versions: versions), id: production.id) } catch {
+        do { try write(Sidecar(name: name, versions: Self.sides(production), published: production.published), id: production.id) } catch {
             return "The name could not be saved: \(error.localizedDescription)"
         }
         refresh()
@@ -103,6 +108,43 @@ final class ProductionLibrary {
         for v in production.versions { try? FileManager.default.removeItem(at: v.audioURL) }
         try? FileManager.default.removeItem(at: folder.appendingPathComponent(production.id + ".json"))
         refresh()
+    }
+
+    private static func sides(_ p: Production) -> [VersionSide] {
+        p.versions.map { VersionSide(number: $0.number, added: $0.added.timeIntervalSince1970, file: $0.audioURL.lastPathComponent, remote: $0.remote) }
+    }
+
+    /// Publishes a production, or stops keeping it on the server (what is already there stays).
+    @discardableResult
+    func setPublished(_ published: Bool, for production: Production) -> String? {
+        guard production.published != published else { return nil }
+        do { try write(Sidecar(name: production.name, versions: Self.sides(production), published: published), id: production.id) } catch {
+            return "The status could not be saved: \(error.localizedDescription)"
+        }
+        refresh()
+        return nil
+    }
+
+    /// Notes that version `number` is on the server under `remote`.
+    func markUploaded(_ number: Int, of production: Production, as remote: String) {
+        guard let current = productions.first(where: { $0.id == production.id }) else { return }
+        var sides = Self.sides(current)
+        guard let i = sides.firstIndex(where: { $0.number == number }) else { return }
+        sides[i].remote = remote
+        try? write(Sidecar(name: current.name, versions: sides, published: current.published), id: current.id)
+        refresh()
+    }
+
+    /// The server's name for a version: "Name v2.ext", the name made safe for a path; another production already holding
+    /// that name on the server gets the first characters of its id, so two never overwrite each other.
+    func remoteName(of version: ProductionVersion, in production: Production) -> String {
+        let bad = CharacterSet(charactersIn: "/\\:*?\"<>|").union(.controlCharacters)
+        let safe = production.name.components(separatedBy: bad).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        let base = safe.isEmpty ? "Production" : safe
+        let ext = version.audioURL.pathExtension
+        let plain = "\(base) v\(version.number).\(ext)"
+        let taken = productions.contains { $0.id != production.id && $0.versions.contains { $0.remote == plain } }
+        return taken ? "\(base) (\(production.id.prefix(4))) v\(version.number).\(ext)" : plain
     }
 
     private func message(_ error: Error, _ url: URL) -> String {

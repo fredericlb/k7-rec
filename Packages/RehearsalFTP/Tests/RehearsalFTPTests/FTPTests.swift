@@ -91,6 +91,16 @@ final class FTPTests: XCTestCase {
     s.close()
   }
 
+  func testAFolderIsMadeOnceAndAnExistingOneIsNotAnError() async throws {
+    let s = try await open()
+    try await s.makeFolder("/Productions")
+    try await s.makeFolder("/Productions")
+    try await s.upload(Data("mix".utf8), to: "/Productions/Mix v1.wav")
+    XCTAssertNil(server.tree["/Productions"]?.data)
+    XCTAssertEqual(server.tree["/Productions/Mix v1.wav"]?.data, Data("mix".utf8))
+    s.close()
+  }
+
   func testAServerThatRefusesWritesIsARefusalNotAHang() async throws {
     server.refusesWrites = true
     let s = try await open()

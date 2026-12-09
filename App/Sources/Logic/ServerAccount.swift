@@ -118,6 +118,15 @@ final class ServerAccount {
         }
     }
 
+    /// The folder on the server that holds the productions, under the folder the login opens on.
+    var productionsFolder: String { (folder.hasSuffix("/") ? folder : folder + "/") + "Productions" }
+
+    /// Puts the file `url` in the productions folder under `name`, making the folder first; returns once it is there.
+    func uploadProduction(_ url: URL, as name: String) async throws {
+        guard let account else { throw URLError(.userAuthenticationRequired) }
+        try await files.upload(account, from: url, to: productionsFolder + "/" + name, makingFolder: productionsFolder)
+    }
+
     /// The file at the root of the server where songs the user wants are listed.
     static let missingFile = "/MISSING-SONGS.md"
 
