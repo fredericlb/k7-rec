@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0F0703">
+<title>Listen · K7 REC</title>
+<link rel="icon" href="/_listen/k7-rec.png">
+<link rel="stylesheet" href="/_listen/listen.css">
+</head>
+<body>
+<canvas id="backdrop" aria-hidden="true"></canvas>
+<main>
+  <section class="card" id="player" aria-labelledby="title" hidden>
+    <header>
+      <img src="/_listen/k7-rec.png" alt="" height="26">
+      <div class="heading">
+        <h1 id="title"></h1>
+        <p id="folder"></p>
+      </div>
+    </header>
+    <div class="well" id="well" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00">
+      <canvas id="wave"></canvas>
+      <div class="loading" id="loading">Drawing the waveform…</div>
+    </div>
+    <div class="bar">
+      <button class="play" id="play" type="button" aria-label="Play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-play" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/><path class="icon-pause" d="M7.5 5h3a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm6 0h3a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/></svg>
+      </button>
+      <p class="time" id="time" aria-live="off"><span id="now">0:00</span> / <span id="total">0:00</span></p>
+      <a class="download" id="download" href="#" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v10.2m0 0 4-4m-4 4-4-4M5 16.5v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download
+      </a>
+    </div>
+    <p class="notice" id="notice" role="status" hidden></p>
+  </section>
+  <section class="card" id="missing" hidden>
+    <header>
+      <img src="/_listen/k7-rec.png" alt="" height="26">
+      <div class="heading"><h1>Nothing to listen to here</h1><p id="missing-note"></p></div>
+    </header>
+  </section>
+  <noscript><section class="card"><p class="notice">This page needs JavaScript to play the track.</p></section></noscript>
+</main>
+<audio id="audio" preload="metadata"></audio>
+<script type="module" src="/_listen/listen.js"></script>
+</body>
+</html>

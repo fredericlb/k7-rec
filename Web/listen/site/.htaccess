@@ -1,0 +1,4 @@
+# Apache: /song/a/b/c is the listen page; the page reads the path and plays /a/b/c.mp3 from this same folder.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^song/.+ /_listen/index.html [L]
