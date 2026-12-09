@@ -193,8 +193,14 @@ final class AppModel {
 
     /// An audio file another app shared with K7 REC: held until the user chooses a song or a production (docs/app.md).
     func openShared(_ url: URL) async {
-        guard url.isFileURL else { return }
+        guard url.isFileURL else { return await takeInbox() }
         pendingShare = url
+    }
+
+    /// The next file the share extension left in the App Group inbox, asked about like any shared file; one at a time.
+    func takeInbox() async {
+        guard pendingShare == nil, let next = ShareInbox.waiting().first else { return }
+        pendingShare = next
     }
 
     /// Sends every version of a published production the server does not hold yet, oldest first; it stops at the first
@@ -277,6 +283,7 @@ final class AppModel {
 
     /// iOS copies a file it cannot open in place into Documents/Inbox; once imported, that copy goes.
     static func dropInboxCopy(_ url: URL, documents: URL? = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first) {
+        if ShareInbox.isInbox(url) { return ShareInbox.remove(url) }
         guard let documents else { return }
         let inbox = documents.appendingPathComponent("Inbox", isDirectory: true).standardizedFileURL.path + "/"
         if url.standardizedFileURL.path.hasPrefix(inbox) { try? FileManager.default.removeItem(at: url) }

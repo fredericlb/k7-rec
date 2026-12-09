@@ -9,7 +9,7 @@ struct K7RecApp: App {
     var body: some Scene {
         WindowGroup {
             RootView().environment(model)
-                .onChange(of: phase) { _, now in if now == .active { model.sync?.schedule() } }
+                .onChange(of: phase) { _, now in if now == .active { model.sync?.schedule(); Task { await model.takeInbox() } } }
                 .task { await model.recoverTakes() }
                 .task { await importFromLaunchArguments() }
                 .onOpenURL { url in Task { await model.openShared(url) } }

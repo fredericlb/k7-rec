@@ -168,8 +168,12 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
   Alternate rank (it never becomes the default player), so iOS lists K7 REC in an audio file's share sheet and
   Open in, and the Mac in Finder's Open With. A dialog asks whether the file is a new production, a new version of a production already there (a second list
   names it) or a song: a song goes through the same import as a picked file and opens on its page. A file
-  iOS could not open in place arrives as a copy in `Documents/Inbox`, which is removed once handled. No share extension: it would run apart from the app's store and its iCloud container;
-  the Mac's Share menu, which lists only extensions, does not offer K7 REC.
+  iOS could not open in place arrives as a copy in `Documents/Inbox`, which is removed once handled.
+  A share extension (`App/ShareExtension`) puts K7 REC in the Mac's Share menu and in the iPhone's share actions: it
+  copies the audio file into the App Group `group.rocks.k7.rec` (`Inbox/<uuid>/`), opens `k7rec://shared`, and the app
+  asks the same question about the first file waiting there (also when it comes back to the front). It has no store and
+  no iCloud access of its own; the app does all the work. Its activation rule also accepts any Finder file URL, since
+  Finder does not name the audio type, and the extension turns a file that is not audio down.
 - **Productions are named audio files with versions.** The plus in Productions picks audio files, each copied into
   `Productions/` beside Songs and Takes (so they follow the iCloud container) as `<id>-<n>.<ext>`, with an `<id>.json`
   holding the name and each version's number, date and file; a rename rewrites the JSON only. A name starts as the
