@@ -11,8 +11,8 @@ object ScoreView {
         if (dir > 0) zoomSteps.firstOrNull { it > current + 1e-9 } ?: zoomSteps.last()
         else zoomSteps.lastOrNull { it < current - 1e-9 } ?: zoomSteps.first()
 
-    /** Half a phone's width reads a line, three quarters a tablet's, and a wider screen opens whole. */
-    fun openingScale(widthDp: Float): Double = if (widthDp < 640) 0.5 else if (widthDp < 1025) 0.75 else 1.0
+    /** The old opening (half, three quarters, whole) raised two steps of the ladder: whole, 125 %, 150 %. */
+    fun openingScale(widthDp: Float): Double = if (widthDp < 640) 1.0 else if (widthDp < 1025) 1.25 else 1.5
 
     /** A shift as a musician reads it: 0, ♯2, ♭3. */
     fun formatTranspose(n: Int): String = if (n == 0) "0" else (if (n > 0) "♯" else "♭") + kotlin.math.abs(n)

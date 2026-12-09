@@ -106,8 +106,8 @@ struct ScoreSheet: View {
         }
     }
 
-    /// Half a phone's width reads a line, three quarters a tablet's, and a wider screen opens whole.
-    static func openingScale(width: CGFloat) -> Double { width < 640 ? 0.5 : width < 1025 ? 0.75 : 1 }
+    /// The old opening (half, three quarters, whole) raised two steps of the ladder: whole, 125 %, 150 %.
+    static func openingScale(width: CGFloat) -> Double { width < 640 ? 1 : width < 1025 ? 1.25 : 1.5 }
 
     /// The next zoom step in a direction, staying on the ladder even from a value off it.
     static func step(_ current: Double, by dir: Int) -> Double {

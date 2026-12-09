@@ -97,9 +97,9 @@ class ScoreViewTest {
         assertEquals(0.75, ScoreView.zoomStep(0.5, 1))
         assertEquals(0.5, ScoreView.zoomStep(0.6, -1))
         assertEquals(2.0, ScoreView.zoomStep(2.0, 1))
-        assertEquals(0.5, ScoreView.openingScale(390f))
-        assertEquals(0.75, ScoreView.openingScale(800f))
-        assertEquals(1.0, ScoreView.openingScale(1200f))
+        assertEquals(1.0, ScoreView.openingScale(390f))
+        assertEquals(1.25, ScoreView.openingScale(800f))
+        assertEquals(1.5, ScoreView.openingScale(1200f))
         assertEquals("♭3", ScoreView.formatTranspose(-3))
         assertEquals("0", ScoreView.formatTranspose(0))
     }

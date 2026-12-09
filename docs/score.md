@@ -39,7 +39,7 @@ in `sheets/` opens with the same notation it had there.
 | the whole file is loaded for the MIDI, then the part for the page | a toolkit holds one file at a time; both share one timing |
 | an unnamed part is "Part n" | many exports leave `part-name` empty |
 | transposition is Verovio's, in semitones, ±12 | the drawing and the sound move together |
-| it opens at 50 % on a phone, 75 % on a tablet, 100 % wider | a phone's column fits a line at half size |
+| it opens at 100 % on a phone, 125 % on a tablet, 150 % wider | notes read at arm's length; the ladder goes from 50 % to 200 % |
 | a new width wraps the systems again | a rotation is a new layout, never a page turn |
 | the controls float in the bottom-right corner | a bar would take a system's height on a phone |
 

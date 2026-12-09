@@ -62,7 +62,9 @@ final class MusicXMLTests: XCTestCase {
         XCTAssertEqual(ScoreSheet.step(0.5, by: 1), 0.75)
         XCTAssertEqual(ScoreSheet.step(0.6, by: -1), 0.5)
         XCTAssertEqual(ScoreSheet.step(2, by: 1), 2)
-        XCTAssertEqual(ScoreSheet.openingScale(width: 390), 0.5)
+        XCTAssertEqual(ScoreSheet.openingScale(width: 390), 1)
+        XCTAssertEqual(ScoreSheet.openingScale(width: 800), 1.25)
+        XCTAssertEqual(ScoreSheet.openingScale(width: 1200), 1.5)
         XCTAssertEqual(ScoreSheet.formatTranspose(-3), "♭3")
     }
 
