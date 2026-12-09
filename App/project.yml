@@ -11,7 +11,7 @@ settings:
     DEVELOPMENT_TEAM: S5TM69LZLJ
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "59"
+    CURRENT_PROJECT_VERSION: "60"
 packages:
   RehearsalText: {path: ../Packages/RehearsalText}
   RehearsalAudio: {path: ../Packages/RehearsalAudio}
@@ -96,6 +96,7 @@ targets:
         NSBonjourServices: [_k7rec._tcp, _k7remote._tcp]
         NSMicrophoneUsageDescription: K7 REC records your takes with the microphone.
         ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.music
   K7RecTests:
     type: bundle.unit-test
     supportedDestinations: [iOS, macCatalyst]
