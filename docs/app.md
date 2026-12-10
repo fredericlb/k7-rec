@@ -177,11 +177,12 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
 - **Productions are named audio files with versions.** The plus in Productions picks audio files, each copied into
   `Productions/` beside Songs and Takes (so they follow the iCloud container) as `<id>-<n>.<ext>`, with an `<id>.json`
   holding the name and each version's number, date and file; a rename rewrites the JSON only. A name starts as the
-  file's name. **A production is updated by a new version**, numbered from 1 and never replacing an older file: the row
-  plays the latest and shows "v3 · date" once there is more than one, and its menu's Versions lists them, the latest
-  first, each playable, so an earlier one can be heard again. The menu also adds a version, renames and deletes (the
-  production with every version). A production is no song: no lyrics, tags or stems, not in the database, not pushed to Android.
-- **A production can be published when a file server is connected.** The row's menu offers "Publish to the server"
+  file's name. **A production is updated by a new version**, numbered from 1 and never replacing an older file: the row's
+  play button plays the latest and the row shows "v3 · date" once there is more than one. **A tap on the row opens the
+  production's page**: its address when published, every version (the latest first, each playable, so an earlier one can be
+  heard again), and visible buttons to add a version, publish, rename and delete (the production with every version).
+  No action hides behind a long press or a right click. A production is no song: no lyrics, tags or stems, not in the database, not pushed to Android.
+- **A production can be published when a file server is connected.** The production's page offers "Publish to the server"
   (and "Stop publishing" once it is), and the row then says "Published", "Sending…" or "Waiting to send". A published
   production keeps every version on the server, in `Productions/` under the folder the login opens on, as
   "Name v2.m4a"; a version is sent once, oldest first, and the server's name is kept in the production's JSON. It is
@@ -190,7 +191,7 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
   another production gets the first characters of this one's id. Stopping publication keeps what the server holds
   (the clients have no delete), a later rename does not rename the server's files, and a production is never read back
   from the server. A published mp3 shows the address where it plays (`https://<server>/song/<user>/<folder>/Productions/<name>`, with no version: the listen page of
-  `docs/listen.md` plays the latest and lets a listener pick an older one; mp3 only) under its name, opens it on tap and copies it from the menu.
+  `docs/listen.md` plays the latest and lets a listener pick an older one; mp3 only) on the production's page, which opens it on tap and has a copy button.
 - **A file server can feed the import**: Settings connects one FTPS or SFTP server (`docs/server.md`), and Songs' + menu then
   offers it. The import sheet browses folders and ticks audio files; they are downloaded and imported as picked files.
   "Missing song" in the same menu asks for an artist and a title and adds them to `MISSING-SONGS.md` on the server.
