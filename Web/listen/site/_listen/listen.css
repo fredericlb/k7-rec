@@ -27,6 +27,13 @@ header img { height: 26px; width: auto; flex: none; }
 h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .heading p { margin: 0; font-size: 14px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .heading p:empty { display: none; }
+.versions { display: flex; flex-wrap: wrap; gap: 8px; }
+.versions button {
+  min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12); background: var(--control);
+  color: var(--text-2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.versions button[aria-pressed="true"] { background: var(--accent-tile); border-color: var(--accent-line); color: var(--accent-soft); }
+.versions button:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
 .well {
   position: relative; height: 128px; border-radius: var(--r-panel); background: var(--well); border: 1px solid var(--well-border);
   overflow: hidden; cursor: pointer; touch-action: pan-y; outline-offset: 3px;

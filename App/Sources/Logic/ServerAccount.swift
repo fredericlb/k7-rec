@@ -134,12 +134,13 @@ final class ServerAccount {
     }
 
     /// Where a published mp3 plays: the listen page at the server's address, `/song/<user>/<path>` without the extension
-    /// (docs/listen.md). The path is the productions folder under the login folder; "/home/<user>" is the login folder itself.
+    /// nor the version, so one address holds every version (docs/listen.md). The path is the productions folder under the login folder; "/home/<user>" is the login folder itself.
     func listenURL(ofRemote name: String) -> URL? {
         guard connected, name.lowercased().hasSuffix(".mp3") else { return nil }
         var folders = folder.split(separator: "/").map(String.init).filter { $0 != "." }
         if folders.starts(with: ["home", user]) { folders.removeFirst(2) }
-        let path = ([user] + folders + ["Productions", String(name.dropLast(4))]).joined(separator: "/")
+        let track = String(name.dropLast(4)).replacingOccurrences(of: #" v\d+$"#, with: "", options: .regularExpression)
+        let path = ([user] + folders + ["Productions", track]).joined(separator: "/")
         var parts = URLComponents()
         (parts.scheme, parts.host, parts.path) = ("https", host, "/song/" + path)
         return parts.url

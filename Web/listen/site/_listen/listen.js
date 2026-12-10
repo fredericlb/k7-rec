@@ -1,6 +1,6 @@
 // The listen page: the track a /song/... URL names, played with a waveform to seek on and a link to download it.
 // Peaks come from decoding the file once; a file too big to decode plays with a bare bar (docs/listen.md).
-import { barsOf, clock, peaksOf, seekAt, trackOf } from '/_listen/core.js'
+import { barsOf, clock, countVersions, peaksOf, pickVersion, seekAt, trackOf, versionUrl } from '/_listen/core.js'
 
 const $ = (id) => document.getElementById(id)
 const track = trackOf(location.pathname)
@@ -12,18 +12,20 @@ if (!track) {
   $('missing').hidden = false
   $('missing-note').textContent = 'The address does not name a track.'
   document.title = 'Not found · K7 REC'
-} else start(track)
+} else {
+  // A track with versions is named by one address; its latest version plays unless `?v=n` picks another (docs/listen.md).
+  const probe = (n) => fetch(versionUrl(track, n), { method: 'HEAD' }).then((r) => r.ok, () => false)
+  countVersions(probe).then((count) => start(track, count))
+}
 
-function start(t) {
+function start(t, count) {
   const audio = $('audio'), well = $('well'), wave = $('wave'), play = $('play')
   let peaks = null, duration = 0, dragging = false
   $('player').hidden = false
   $('title').textContent = t.name
   $('folder').textContent = t.folder
   document.title = `${t.name} · K7 REC`
-  $('download').href = t.url
-  $('download').setAttribute('download', `${t.name}.mp3`)
-  audio.src = t.url
+  let version = count > 0 ? pickVersion(location.search, count) : 0, token = 0
 
   const fail = (text, gone = false) => { if (gone) $('download').hidden = true; $('notice').textContent = text; $('notice').hidden = false; $('loading').hidden = true; play.disabled = true }
   const position = () => (dragging ? dragging.time : audio.currentTime)
@@ -95,8 +97,38 @@ function start(t) {
     navigator.mediaSession.setActionHandler('seekto', (d) => { audio.currentTime = d.seekTime ?? 0 })
   }
 
+  // Loads one version (0 for a track with none) and draws its peaks; a playing track keeps playing, to compare versions.
+  function select(n, keepPlaying = false) {
+    const url = n > 0 ? versionUrl(t, n) : t.url, mine = ++token
+    version = n
+    audio.src = url
+    peaks = null; duration = 0
+    $('download').href = url
+    $('download').setAttribute('download', `${t.name}${n > 0 ? ` v${n}` : ''}.mp3`)
+    $('loading').hidden = false
+    $('notice').hidden = true
+    if (n > 0) {
+      history.replaceState(null, '', n === count ? location.pathname : `${location.pathname}?v=${n}`)
+      for (const chip of $('versions').children) chip.setAttribute('aria-pressed', String(Number(chip.dataset.version) === n))
+    }
+    if (keepPlaying) audio.play().catch(() => {})
+    refresh()
+    drawPeaks(url).then((p) => p, () => null).then((p) => { if (mine !== token) return; peaks = p; $('loading').hidden = true; draw() })
+  }
+
+  if (count > 1) {
+    const box = $('versions')
+    for (let n = count; n >= 1; n--) {
+      const chip = document.createElement('button')
+      chip.type = 'button'; chip.dataset.version = String(n)
+      chip.textContent = n === count ? `v${n} · latest` : `v${n}`
+      chip.addEventListener('click', () => { if (n !== version) select(n, !audio.paused) })
+      box.append(chip)
+    }
+    box.hidden = false
+  }
   draw()
-  drawPeaks(t.url).then((p) => { peaks = p; $('loading').hidden = true; draw() }).catch(() => { $('loading').hidden = true; draw() })
+  select(version)
 }
 
 // Decodes the file once for its peaks; null when it is too big or the browser cannot decode it.

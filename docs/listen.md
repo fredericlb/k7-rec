@@ -16,6 +16,11 @@ backend, no build step and no dependency; the folder `site/` is what goes to the
 - **A path that climbs out is refused before any fetch**: `..`, `.`, an encoded slash or backslash, a control
   character, a malformed escape or an empty path read "Nothing to listen to here". Only same-origin `.mp3` URLs are
   ever built, and the files are the ones the server already serves.
+- **One address holds every version.** `/song/a/b/c` first asks (HEAD) whether `a/b/c v1.mp3`, `v2`, … exist, counting
+  up to the first gap; with at least one, the page plays the latest and shows a chip per version, and `?v=2` links to
+  one (the address bar follows the chip). Without any it plays `a/b/c.mp3`, as a song. Switching keeps playing, to
+  compare. A gap ends the count, since versions are sent oldest first and never skipped. Nothing lists the folder, so
+  no other file name leaks; the cost is the probes, which show as 404 in the console.
 - **The waveform is drawn from the file itself.** The page decodes the mp3 once in the browser (Web Audio), keeps 1200
   peaks (the loudest sample of each slice, levelled, then square-rooted so quiet passages show), and draws bars of 3 px
   every 5 px as the app does; played bars are full, the rest dimmed, with a white playhead. A file over 80 MB is not
@@ -60,8 +65,8 @@ The stack `priv/sftp` of the home server (`docs/server.md` is the client side) h
 
 - **The URL is `play.k7.rocks/song/<account>/<path>`**: the container reads the SFTP volume's `home` folder, so the
   account name is the first segment, and `/data/home/<account>/<path>.mp3` is what plays. A published production
-  (`docs/app.md`) is at `/data/home/<account>/Productions/<name> v<n>.<ext>`, so it plays at
-  `/song/<account>/Productions/<name> v<n>` when its extension is mp3.
+  (`docs/app.md`) is at `/data/home/<account>/Productions/<name> v<n>.<ext>`, so its versions play, when they are mp3,
+  at the one address `/song/<account>/Productions/<name>`.
 - **Every mp3 in every home is public to whoever knows its path**, since the homes are private to the SFTP accounts
   but not to this page; the other files answer 404 and no folder is listed.
 - **The service is on Traefik's network only**, not on the SFTP stack's isolated one, and mounts the volume read-only.
@@ -70,7 +75,7 @@ The stack `priv/sftp` of the home server (`docs/server.md` is the client side) h
 ## Testing
 
 `node --test Web/listen/tests/core.test.mjs` tests the logic with no browser (`core.js`: the path, the peaks, the bars,
-the clock, the seek position). `Web/listen/dev-server.py ROOT 8080` serves a folder holding `_listen/` and some mp3 files
+the clock, the seek position, the versions). `Web/listen/dev-server.py ROOT 8080` serves a folder holding `_listen/` and some mp3 files
 with the rewrite and byte ranges, to try the page.
 
 ## Only a device can verify

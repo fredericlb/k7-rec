@@ -37,7 +37,8 @@ final class ServerAccountTests: XCTestCase {
         let a = account()
         (a.kind, a.host, a.user, a.password) = (.sftp, "play.k7.rocks", "mahrave", "pw")
         await a.connect()
-        XCTAssertEqual(a.listenURL(ofRemote: "My Mix v2.mp3")?.absoluteString, "https://play.k7.rocks/song/mahrave/Productions/My%20Mix%20v2")
+        XCTAssertEqual(a.listenURL(ofRemote: "My Mix v2.mp3")?.absoluteString, "https://play.k7.rocks/song/mahrave/Productions/My%20Mix", "every version has the one address")
+        XCTAssertEqual(a.listenURL(ofRemote: "My Mix v1.mp3"), a.listenURL(ofRemote: "My Mix v2.mp3"))
         XCTAssertNil(a.listenURL(ofRemote: "My Mix v2.m4a"), "the page plays mp3 only")
     }
 

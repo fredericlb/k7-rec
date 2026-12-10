@@ -14,6 +14,25 @@ export function trackOf(pathname) {
   return { name, folder, url: '/' + segments.map(encodeURIComponent).join('/') + '.mp3' }
 }
 
+/** The file of version `n` of a track: `a/b/c v2.mp3` for `/song/a/b/c`, so one address holds every version. */
+export function versionUrl(track, n) { return `${track.url.slice(0, -4)}%20v${n}.mp3` }
+
+/** How many versions exist, counted up from 1: `probe(n)` says whether version n is there; the count stops at the first gap. */
+export async function countVersions(probe, batch = 8, limit = 200) {
+  for (let from = 1; from <= limit; from += batch) {
+    const found = await Promise.all(Array.from({ length: batch }, (_, i) => probe(from + i)))
+    const gap = found.indexOf(false)
+    if (gap >= 0) return from + gap - 1
+  }
+  return limit
+}
+
+/** The version a `?v=2` query picks among `count`; the latest when it names none. */
+export function pickVersion(search, count) {
+  const n = Number(new URLSearchParams(search).get('v'))
+  return Number.isInteger(n) && n >= 1 && n <= count ? n : count
+}
+
 /** `bins` peaks in 0...1 over the channels of a decoded file, each the loudest sample of its slice, then levelled. */
 export function peaksOf(channels, bins) {
   const out = new Array(bins).fill(0)

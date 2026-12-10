@@ -189,8 +189,8 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
   the app comes back to the front, so a server that was unreachable catches up. A name already used on the server by
   another production gets the first characters of this one's id. Stopping publication keeps what the server holds
   (the clients have no delete), a later rename does not rename the server's files, and a production is never read back
-  from the server. A published mp3 shows the address where it plays (`https://<server>/song/<user>/<folder>/Productions/<name>`,
-  the listen page of `docs/listen.md`, which plays mp3 only) under its name, opens it on tap and copies it from the menu.
+  from the server. A published mp3 shows the address where it plays (`https://<server>/song/<user>/<folder>/Productions/<name>`, with no version: the listen page of
+  `docs/listen.md` plays the latest and lets a listener pick an older one; mp3 only) under its name, opens it on tap and copies it from the menu.
 - **A file server can feed the import**: Settings connects one FTPS or SFTP server (`docs/server.md`), and Songs' + menu then
   offers it. The import sheet browses folders and ticks audio files; they are downloaded and imported as picked files.
   "Missing song" in the same menu asks for an artist and a title and adds them to `MISSING-SONGS.md` on the server.
