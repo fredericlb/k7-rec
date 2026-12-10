@@ -72,3 +72,8 @@ export function seekAt(x, width, duration) {
   if (!(width > 0) || !(duration > 0)) return 0
   return Math.min(Math.max(x / width, 0), 1) * duration
 }
+
+// The address a comment thread belongs to: the track's page with no query or trailing slash, so every version shares it.
+export function commentsPage(origin, pathname) {
+  return origin + pathname.replace(/\/+$/, '')
+}

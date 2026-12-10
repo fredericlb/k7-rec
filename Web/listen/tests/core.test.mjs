@@ -1,7 +1,7 @@
 // The listen page's logic: the path it fetches, the peaks it draws and the clock it shows.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { barsOf, clock, countVersions, peaksOf, pickVersion, seekAt, trackOf, versionUrl } from '../site/_listen/core.js'
+import { barsOf, clock, countVersions, peaksOf, pickVersion, seekAt, trackOf, versionUrl, commentsPage } from '../site/_listen/core.js'
 
 test('a song path names the mp3 under the root', () => {
   assert.deepEqual(trackOf('/song/band/live/intro'), { name: 'intro', folder: 'band / live', url: '/band/live/intro.mp3' })
@@ -69,4 +69,9 @@ test('the latest version plays unless the query picks another that exists', () =
   assert.equal(pickVersion('', 4), 4)
   assert.equal(pickVersion('?v=2', 4), 2)
   for (const q of ['?v=0', '?v=9', '?v=x', '?v=1.5', '?v=']) assert.equal(pickVersion(q, 4), 4, q)
+})
+
+test('every version and spelling of a track shares one comment thread', () => {
+  assert.equal(commentsPage('https://play.k7.rocks', '/song/a/Productions/Mix/'), 'https://play.k7.rocks/song/a/Productions/Mix')
+  assert.equal(commentsPage('https://play.k7.rocks', '/song/a/b'), 'https://play.k7.rocks/song/a/b')
 })

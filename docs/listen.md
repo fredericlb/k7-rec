@@ -1,8 +1,9 @@
 # The listen page
 
 `Web/listen` is a static page that plays one mp3 from the root of the file server the productions are published to
-(`docs/app.md`, "Productions"): `play.k7.rocks/song/a/b/c` plays `a/b/c.mp3` found under the same root. It has no
-backend, no build step and no dependency; the folder `site/` is what goes to the server's root.
+(`docs/app.md`, "Productions"): `play.k7.rocks/song/a/b/c` plays `a/b/c.mp3` found under the same root. The page is
+static, with no build step and no library; the folder `site/` is what goes to the server's root. Its one companion is
+an optional comment service.
 
 ## Choices
 
@@ -38,6 +39,17 @@ backend, no build step and no dependency; the folder `site/` is what goes to the
 - **A missing file says so** ("This track could not be found.") and hides Download; a browser that refuses to start
   the sound says that.
 
+## Comments
+
+- **Comments are Remark42's** (MIT, one container, its own file database), at `/comments` on the page's host, so the
+  page stays static and no listener's visit or track address goes to a third party. The page asks `/comments/ping` and
+  shows the player alone where nothing answers, or where the address plays no file.
+- **One thread per track**, keyed by the page's address without `?v=`, so every version shares it. A renamed
+  production gets a new address and therefore an empty thread.
+- **Listeners comment under any name, with no account.** The hazard is that anyone who knows a track's address can
+  write there, and an anonymous name proves nothing: two people can take the same one, so it is never made an admin.
+  Moderation needs an admin set in the service's configuration (an OAuth login or `ADMIN_PASSWD`).
+
 ## Docker
 
 `Web/listen/Dockerfile` is nginx (Alpine) with `nginx/nginx.conf`, `nginx/default.conf` and the page in
@@ -69,6 +81,9 @@ The stack `priv/sftp` of the home server (`docs/server.md` is the client side) h
   at the one address `/song/<account>/Productions/<name>`.
 - **Every mp3 in every home is public to whoever knows its path**, since the homes are private to the SFTP accounts
   but not to this page; the other files answer 404 and no folder is listed.
+- **The `remark42` service takes `/comments` of the same host**: Traefik strips the prefix, `REMARK_URL` carries it,
+  `SITE` is `k7`, the image is pinned, its signing `SECRET` is in `comments.env` (not in git) and its data, with daily
+  backups, in the `comments` volume.
 - **The service is on Traefik's network only**, not on the SFTP stack's isolated one, and mounts the volume read-only.
   Traefik skips a container until its health check passes, so a new container answers 404 for about a minute.
 

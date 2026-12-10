@@ -1,5 +1,6 @@
 // The listen page: the track a /song/... URL names, played with a waveform to seek on and a link to download it.
 // Peaks come from decoding the file once; a file too big to decode plays with a bare bar (docs/listen.md).
+import { showComments } from '/_listen/comments.js'
 import { barsOf, clock, countVersions, peaksOf, pickVersion, seekAt, trackOf, versionUrl } from '/_listen/core.js'
 
 const $ = (id) => document.getElementById(id)
@@ -15,7 +16,11 @@ if (!track) {
 } else {
   // A track with versions is named by one address; its latest version plays unless `?v=n` picks another (docs/listen.md).
   const probe = (n) => fetch(versionUrl(track, n), { method: 'HEAD' }).then((r) => r.ok, () => false)
-  countVersions(probe).then((count) => start(track, count))
+  countVersions(probe).then(async (count) => {
+    start(track, count)
+    // No thread under an address that plays nothing.
+    if (count > 0 || await fetch(track.url, { method: 'HEAD' }).then((r) => r.ok, () => false)) showComments(track.name)
+  })
 }
 
 function start(t, count) {
