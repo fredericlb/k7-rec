@@ -46,6 +46,11 @@ an optional comment service.
   shows the player alone where nothing answers, or where the address plays no file.
 - **One thread per track**, keyed by the page's address without `?v=`, so every version shares it. A renamed
   production gets a new address and therefore an empty thread.
+- **A comment about a moment is an ordinary comment that starts with its time**, as in "1:23 (v2) the bass is loud",
+  so it lives in the same thread and can be typed in the widget too. "Comment at this moment" under the player posts
+  one at the playhead through Remark42's API; each shows as a dot under the waveform and a line in a list, and a tap
+  seeks there and plays. A moment shows on the version it names, or on every version when it names none; replies stay
+  in the thread only.
 - **Listeners comment under any name, with no account.** The hazard is that anyone who knows a track's address can
   write there, and an anonymous name proves nothing: two people can take the same one, so it is never made an admin.
   Moderation needs an admin set in the service's configuration (an OAuth login or `ADMIN_PASSWD`).

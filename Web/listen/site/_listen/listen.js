@@ -17,9 +17,9 @@ if (!track) {
   // A track with versions is named by one address; its latest version plays unless `?v=n` picks another (docs/listen.md).
   const probe = (n) => fetch(versionUrl(track, n), { method: 'HEAD' }).then((r) => r.ok, () => false)
   countVersions(probe).then(async (count) => {
-    start(track, count)
+    const version = start(track, count)
     // No thread under an address that plays nothing.
-    if (count > 0 || await fetch(track.url, { method: 'HEAD' }).then((r) => r.ok, () => false)) showComments(track.name)
+    if (count > 0 || await fetch(track.url, { method: 'HEAD' }).then((r) => r.ok, () => false)) showComments(track.name, $('audio'), version)
   })
 }
 
@@ -134,6 +134,7 @@ function start(t, count) {
   }
   draw()
   select(version)
+  return () => version
 }
 
 // Decodes the file once for its peaks; null when it is too big or the browser cannot decode it.

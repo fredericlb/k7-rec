@@ -77,3 +77,28 @@ export function seekAt(x, width, duration) {
 export function commentsPage(origin, pathname) {
   return origin + pathname.replace(/\/+$/, '')
 }
+
+// A comment about a moment starts with its time, and the version it was heard on: "1:23 (v2) the bass is loud".
+const TIMED = /^\s*\[?(?:(\d{1,2}):(?=\d\d:))?(\d{1,3}):([0-5]\d)(?!\d)\]?(?:\s*\(v(\d+)\))?[\s:–—-]*/
+
+/** The moment a comment's text is about, as { time, version, body }, or null when it does not start with one. */
+export function parseTimed(text) {
+  const m = TIMED.exec(text)
+  if (!m) return null
+  const time = Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3])
+  return { time, version: Number(m[4] ?? 0), body: text.slice(m[0].length).trim() }
+}
+
+/** The text to post for a comment at `time` of `version` (0 for a track with no versions). */
+export function timedText(time, version, body) {
+  return `${clock(time)}${version > 0 ? ` (v${version})` : ''} ${body.trim()}`
+}
+
+/** The comments about a moment of `version`, earliest first; one that names no version belongs to all of them. */
+export function timedComments(comments, version) {
+  return comments
+    .filter((c) => !c.delete && !c.pid)
+    .flatMap((c) => { const t = parseTimed(c.orig ?? ''); return t && t.body ? [{ ...t, id: c.id, name: c.user?.name ?? '' }] : [] })
+    .filter((t) => t.version === 0 || t.version === version)
+    .sort((a, b) => a.time - b.time)
+}

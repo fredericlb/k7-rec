@@ -1,7 +1,7 @@
 // The listen page's logic: the path it fetches, the peaks it draws and the clock it shows.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { barsOf, clock, countVersions, peaksOf, pickVersion, seekAt, trackOf, versionUrl, commentsPage } from '../site/_listen/core.js'
+import { barsOf, clock, countVersions, peaksOf, pickVersion, seekAt, trackOf, versionUrl, commentsPage, parseTimed, timedText, timedComments } from '../site/_listen/core.js'
 
 test('a song path names the mp3 under the root', () => {
   assert.deepEqual(trackOf('/song/band/live/intro'), { name: 'intro', folder: 'band / live', url: '/band/live/intro.mp3' })
@@ -74,4 +74,18 @@ test('the latest version plays unless the query picks another that exists', () =
 test('every version and spelling of a track shares one comment thread', () => {
   assert.equal(commentsPage('https://play.k7.rocks', '/song/a/Productions/Mix/'), 'https://play.k7.rocks/song/a/Productions/Mix')
   assert.equal(commentsPage('https://play.k7.rocks', '/song/a/b'), 'https://play.k7.rocks/song/a/b')
+})
+
+test('a comment that starts with a time is about that moment', () => {
+  assert.deepEqual(parseTimed('1:23 (v2) the bass is loud'), { time: 83, version: 2, body: 'the bass is loud' })
+  assert.deepEqual(parseTimed('[1:02:09] - here'), { time: 3729, version: 0, body: 'here' })
+  assert.equal(parseTimed('see you at 1:23'), null)
+  assert.equal(parseTimed('1:234'), null)
+  assert.deepEqual(parseTimed(timedText(83.7, 2, ' loud ')), { time: 83, version: 2, body: 'loud' })
+})
+
+test('the moments of a version are sorted, without replies or deleted comments', () => {
+  const c = (id, orig, extra = {}) => ({ id, orig, user: { name: 'Ana' }, ...extra })
+  const all = [c('a', '0:30 (v2) b'), c('b', '0:10 any'), c('c', '0:05 (v1) old'), c('d', 'no time'), c('e', '0:01 x', { pid: 'a' }), c('f', '0:02 y', { delete: true })]
+  assert.deepEqual(timedComments(all, 2).map((t) => t.id), ['b', 'a'])
 })

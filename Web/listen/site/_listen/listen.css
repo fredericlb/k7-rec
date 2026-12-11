@@ -66,3 +66,30 @@ h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.2px; overf
   .download svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .play { transition: none; } }
+
+/* Comments about a moment: marks under the waveform, the form, and the list. */
+.marks { position: relative; height: 14px; margin: -14px 8px 0; }
+.marks button { position: absolute; top: 0; width: 14px; height: 14px; margin-left: -7px; padding: 0; border: 2px solid var(--ground); border-radius: 50%; background: var(--wave-2); cursor: pointer; }
+.pill {
+  justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12); background: var(--control); color: var(--accent-soft); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.pill svg { width: 18px; height: 18px; }
+.pill.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pill:disabled { opacity: 0.5; }
+.moment { display: grid; gap: 10px; }
+.moment p { margin: 0; font-size: 14px; font-weight: 600; }
+.moment input, .moment textarea {
+  width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--well-border); background: var(--well); color: var(--text); font: inherit; resize: vertical;
+}
+.actions { display: flex; justify-content: flex-end; gap: 8px; }
+.moments { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow-y: auto; }
+.moments button {
+  width: 100%; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 10px; align-items: baseline; text-align: left;
+  padding: 8px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer;
+}
+.moments button:hover { background: var(--control); }
+.moments .at { color: var(--accent-icon); font-variant-numeric: tabular-nums; font-weight: 600; }
+.moments .who { color: var(--text-2); font-weight: 600; }
+.moments .what { overflow-wrap: anywhere; white-space: pre-line; }
+.marks button:focus-visible, .pill:focus-visible, .moments button:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
