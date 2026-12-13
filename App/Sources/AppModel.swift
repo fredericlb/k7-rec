@@ -193,8 +193,22 @@ final class AppModel {
 
     /// An audio file another app shared with K7 REC: held until the user chooses a song or a production (docs/app.md).
     func openShared(_ url: URL) async {
+        if let link = K7Link(url) { return await open(link) }
         guard url.isFileURL else { return await takeInbox() }
         pendingShare = url
+    }
+
+    /// A widget's tap: a take starts and its panel shows (a running one is only shown), or a song opens.
+    private func open(_ link: K7Link) async {
+        switch link {
+        case .record:
+            if !recording { await startTake() }
+            recorderOpen = recording
+        case .song(let id):
+            await library.refresh()
+            recorderOpen = false
+            sharedSong = id
+        }
     }
 
     /// The next file the share extension left in the App Group inbox, asked about like any shared file; one at a time.

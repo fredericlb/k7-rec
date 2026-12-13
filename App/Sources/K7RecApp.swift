@@ -13,6 +13,7 @@ struct K7RecApp: App {
                 .task { await model.recoverTakes() }
                 .task { await importFromLaunchArguments() }
                 .onOpenURL { url in Task { await model.openShared(url) } }
+                .onChange(of: model.library.songs) { _, songs in WidgetFeed.publish(songs) }
         }
         .commands {
             CommandMenu("Recording") {

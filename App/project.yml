@@ -27,6 +27,7 @@ targets:
     supportedDestinations: [iOS, macCatalyst]
     sources:
       - Sources
+      - Shared
       - Resources
       - {path: Models, optional: true}
     dependencies:
@@ -39,6 +40,7 @@ targets:
       - package: RehearsalPush
       - package: RehearsalRemote
       - target: ShareExtension
+      - target: Widgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: rocks.k7.rec
@@ -133,6 +135,33 @@ targets:
           NSExtensionAttributes:
             # An audio file, or a Finder file (the extension turns a non-audio one down).
             NSExtensionActivationRule: 'SUBQUERY (extensionItems, $item, SUBQUERY ($item.attachments, $a, ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "public.audio" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "public.file-url").@count >= 1).@count >= 1'
+  Widgets:
+    type: app-extension
+    supportedDestinations: [iOS, macCatalyst]
+    sources: [Widgets, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: rocks.k7.rec.widgets
+        PRODUCT_NAME: Widgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Widgets/Info.plist
+        SKIP_INSTALL: YES
+    entitlements:
+      path: Widgets/Widgets.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: [group.rocks.k7.rec]
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: K7 REC
+        CFBundleName: Widgets
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
   K7RecTests:
     type: bundle.unit-test
     supportedDestinations: [iOS, macCatalyst]

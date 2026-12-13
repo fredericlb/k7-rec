@@ -174,6 +174,13 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
   asks the same question about the first file waiting there (also when it comes back to the front). It has no store and
   no iCloud access of its own; the app does all the work. Its activation rule also accepts any Finder file URL, since
   Finder does not name the audio type, and the extension turns a file that is not audio down.
+- **Two widgets** (`App/Widgets`, WidgetKit). **REC** is the smallest home-screen size and, on iPhone, the round lock
+  screen one: iOS has no 1x1 home-screen widget. A tap opens `k7rec://record`, which starts a take and shows its panel;
+  a take already running is only shown. **Songs by tag** is the medium (4x2) size: the tag is picked in the widget's
+  settings ("All songs" until then), favourites come first, eight titles fit and "+n" counts the rest; a tap on one
+  opens the song. The extension reads only a list of ids, titles, artists and tags that the app leaves in the App Group
+  and rewrites when the library changes, so **the widget is as fresh as the app's last run**: a song synced from another
+  device appears once K7 REC has opened.
 - **Productions are named audio files with versions.** The plus in Productions picks audio files, each copied into
   `Productions/` beside Songs and Takes (so they follow the iCloud container) as `<id>-<n>.<ext>`, with an `<id>.json`
   holding the name and each version's number, date and file; a rename rewrites the JSON only. A name starts as the
