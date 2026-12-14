@@ -222,6 +222,9 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
   once, and writes the line only when it changes, so the lists redraw on a line change and not on every frame. A tap on a timed
   line seeks `lyrics lead` seconds early (1 s, kept in UserDefaults, a Settings stepper) and starts playing,
   as the web does.
+- **The followed line stands at the top of the text**, so what comes next is what shows. In Chords a chord line written
+  over the sung words comes to the top with them (`ParsedLine.top`), and while a text is followed there is room under
+  it for the last lines to get up there too.
 - **A take of the open song scrolls it**, at the take's clock (`recorder.elapsed`, which stops while the take
   rests), polled every 250 ms while the song itself is not playing; playback, when it runs, is followed instead.
   With timecodes, the line is the one sung at that time and is highlighted, as in playback. Without them, the sung

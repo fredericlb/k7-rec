@@ -111,7 +111,7 @@ It does not record, edit or import, and it has no account, no cloud and no serve
   the stems cannot drift.
 - **Transposition moves the sound too**, by the platform's pitch parameter at the original tempo; it is set at
   play time, since setting it on a paused player starts it. The quality is the vendor's, not the Signalsmith shifter's of the iPhone.
-- **The sung line is lit and kept in view** from the timecodes of the open text (chords when that tab is open, else
+- **The sung line is lit and brought to the top** (with the chord line written over it) from the timecodes of the open text (chords when that tab is open, else
   the lyrics), polled ten times a second with the bar; a tap on a timed line seeks one second before it, the
   iPhone's default lead. A take scrolling the song is not built.
 - **A playing song keeps playing with the app in the background and the display off**: the first play starts a

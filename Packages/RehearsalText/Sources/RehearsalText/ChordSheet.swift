@@ -116,3 +116,11 @@ public enum ChordSheet {
         return out
     }
 }
+
+extension ParsedLine {
+    /// The line a follow view puts at its top for the sung line `active`: the chords written over it come with it.
+    public static func top(of active: Int, in lines: [ParsedLine]) -> Int {
+        guard active > 0, active < lines.count, case .lyrics = lines[active], case .chords = lines[active - 1] else { return active }
+        return active - 1
+    }
+}

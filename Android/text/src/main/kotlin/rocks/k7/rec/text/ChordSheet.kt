@@ -12,6 +12,10 @@ sealed interface ParsedLine {
 }
 
 object ChordSheet {
+    /** The line a follow view puts at its top for the sung line `active`: the chords written over it come with it. */
+    fun topLine(active: Int, lines: List<ParsedLine>): Int =
+        if (lines.getOrNull(active) is ParsedLine.Lyrics && lines.getOrNull(active - 1) is ParsedLine.Chords) active - 1 else active
+
     private val extraToken = rx("^(?:\\||\\|\\||:\\||\\|:|x[0-9]+|[0-9]+x|N\\.?C\\.?|-|—)\\z", ignoreCase = true)
     private val tabLine = rx("""^[\sA-Ga-g#b|:\-–—0-9hpbrstx/\\~().^*=]+\z""")
     private val trailingMarks = rx("[*~.!,']+\\z")

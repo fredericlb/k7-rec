@@ -23,7 +23,7 @@ struct ChordsTab: View {
 
     var body: some View {
         let (lines, timed) = memo.get(text, semitones) { (SongText.displayLines($0, semitones: $1), Set(LyricsTiming.byLine($0).map(\.line))) }
-        FollowedScroll(axes: [.vertical, .horizontal], active: active ?? reached) {
+        FollowedScroll(axes: [.vertical, .horizontal], active: (active ?? reached).map { ParsedLine.top(of: $0, in: lines) }) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { i, line in
                     row(line, i).fixedSize(horizontal: true, vertical: false).followed(index: i, active: active, timed: timed, onTap: onTap)

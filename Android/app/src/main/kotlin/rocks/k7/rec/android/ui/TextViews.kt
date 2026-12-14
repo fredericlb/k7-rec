@@ -4,6 +4,7 @@ package rocks.k7.rec.android.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -57,11 +58,14 @@ private fun Modifier.followed(index: Int, active: Int?, timed: Set<Int>, onTap: 
     this.background(if (index == active) K7.accent.copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent)
         .let { if (index in timed) it.clickable { onTap(index) } else it }
 
-/** Keeps the line being sung in view, a little below the top. */
+/** Brings the line being sung to the top; the room [followPadding] adds lets the last lines get there too. */
 @Composable
 private fun FollowEffect(state: androidx.compose.foundation.lazy.LazyListState, active: Int?) {
-    androidx.compose.runtime.LaunchedEffect(active) { active?.let { state.animateScrollToItem(maxOf(0, it - 2)) } }
+    androidx.compose.runtime.LaunchedEffect(active) { active?.let { state.animateScrollToItem(it) } }
 }
+
+private fun followPadding(active: Int?, height: androidx.compose.ui.unit.Dp) =
+    PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = if (active == null) 16.dp else maxOf(16.dp, height - 48.dp))
 
 @Composable
 fun ChordsView(text: String, semitones: Int, active: Int?, onTap: (Int) -> Unit, onChord: ((String) -> Unit)? = null) {
@@ -69,8 +73,8 @@ fun ChordsView(text: String, semitones: Int, active: Int?, onTap: (Int) -> Unit,
     val timed = remember(text) { LyricsTiming.byLine(text).map { it.line }.toSet() }
     val sideways = rememberScrollState()
     val state = androidx.compose.foundation.lazy.rememberLazyListState()
-    FollowEffect(state, active)
-    LazyColumn(state = state, contentPadding = PaddingValues(16.dp)) {
+    FollowEffect(state, active?.let { rocks.k7.rec.text.ChordSheet.topLine(it, lines) })
+    BoxWithConstraints { LazyColumn(state = state, contentPadding = followPadding(active, maxHeight)) {
         itemsIndexed(lines) { i, line ->
             val mono = Modifier.horizontalScroll(sideways)
             val base = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 21.sp)
@@ -81,7 +85,7 @@ fun ChordsView(text: String, semitones: Int, active: Int?, onTap: (Int) -> Unit,
                 is ParsedLine.Lyrics -> Text(withChords(line.segments, onChord), color = K7.text, style = base, softWrap = false, modifier = mono.followed(i, active, timed, onTap))
             }
         }
-    }
+    } }
 }
 
 @Composable
@@ -90,7 +94,7 @@ fun LyricsView(text: String, active: Int?, onTap: (Int) -> Unit) {
     val timed = remember(text) { LyricsTiming.byLine(text).map { it.line }.toSet() }
     val state = androidx.compose.foundation.lazy.rememberLazyListState()
     FollowEffect(state, active)
-    LazyColumn(state = state, contentPadding = PaddingValues(16.dp)) {
+    BoxWithConstraints { LazyColumn(state = state, contentPadding = followPadding(active, maxHeight)) {
         itemsIndexed(lines) { i, line ->
             val row = Modifier.followed(i, active, timed, onTap)
             when (line) {
@@ -103,5 +107,5 @@ fun LyricsView(text: String, active: Int?, onTap: (Int) -> Unit) {
                 )
             }
         }
-    }
+    } }
 }
