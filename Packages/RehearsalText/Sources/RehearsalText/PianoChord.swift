@@ -13,6 +13,11 @@ public struct PianoVoicing: Equatable, Sendable {
 }
 
 public enum PianoChord {
+    /// The letter of a white key, nil for a black one; keys count in semitones from a C.
+    public static func whiteName(_ key: Int) -> String? {
+        [0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "B"][((key % 12) + 12) % 12]
+    }
+
     // Semitones above the root; the longest chords drop a tone so the hand holds five keys at most.
     static let intervals: [String: [Int]] = [
         "": [0, 4, 7], "m": [0, 3, 7], "dim": [0, 3, 6], "dim7": [0, 3, 6, 9], "aug": [0, 4, 8],

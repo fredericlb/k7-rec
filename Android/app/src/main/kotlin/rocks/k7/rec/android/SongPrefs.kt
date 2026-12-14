@@ -18,6 +18,11 @@ class SongPrefs(context: Context) {
         get() = prefs.getBoolean("piano", false)
         set(v) { prefs.edit().putBoolean("piano", v).apply() }
 
+    /** Whether the column of diagrams stands beside the chords on a wide screen; hidden until asked for. */
+    var showDiagrams: Boolean
+        get() = prefs.getBoolean("showDiagrams", false)
+        set(v) { prefs.edit().putBoolean("showDiagrams", v).apply() }
+
     companion object {
         fun fold(semitones: Int): Int = ((semitones + 5).mod(12)) - 5
     }

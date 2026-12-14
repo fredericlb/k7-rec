@@ -6,6 +6,9 @@ package rocks.k7.rec.text
 data class PianoVoicing(val keys: List<Int>, val fingers: List<Int>, val bass: Int?)
 
 object PianoChord {
+    /** The letter of a white key, null for a black one; keys count in semitones from a C. */
+    fun whiteName(key: Int): String? = mapOf(0 to "C", 2 to "D", 4 to "E", 5 to "F", 7 to "G", 9 to "A", 11 to "B")[key.mod(12)]
+
     // Semitones above the root; the longest chords drop a tone so the hand holds five keys at most.
     private val intervals: Map<String, List<Int>> = mapOf(
         "" to listOf(0, 4, 7), "m" to listOf(0, 3, 7), "dim" to listOf(0, 3, 6), "dim7" to listOf(0, 3, 6, 9),

@@ -105,7 +105,7 @@ struct ChordDiagramView: View {
     }
 }
 
-/// A piano chord: the keys from a white key below the lowest to one above the highest, the right hand's keys lit
+/// A piano chord: the keys from a white key below the lowest (named) to one above the highest, the right hand's keys lit
 /// with their fingers under them, the left hand's bass paler and marked L.
 struct PianoChordView: View {
     let voicing: PianoVoicing
@@ -136,6 +136,8 @@ struct PianoChordView: View {
                 let r = CGRect(x: x(k), y: 0, width: bw, height: bh)
                 ctx.fill(Path(roundedRect: r, cornerRadius: 2), with: .color(fill(k) ?? Color.black))
             }
+            // The first key is named, so the reader finds the stretch on their own keyboard.
+            ctx.draw(Text(PianoChord.whiteName(lo) ?? "").font(.system(size: 10, weight: .bold)).foregroundStyle(Color.black), at: CGPoint(x: ww / 2, y: h - 8))
             func mark(_ text: String, under k: Int) {
                 let mid = x(k) + (Self.black(k) ? bw : ww) / 2
                 ctx.draw(Text(text).font(.system(size: 11, weight: .bold)).foregroundStyle(k7.textSecondary), at: CGPoint(x: mid, y: h + label / 2))

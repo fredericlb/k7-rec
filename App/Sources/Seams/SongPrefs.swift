@@ -21,6 +21,8 @@ final class SongPrefs {
     var lyricsLead: Double { didSet { defaults.set(lyricsLead, forKey: "lyricsLead") } }
     /// The diagrams' instrument; on the piano the capo is ignored and the chords read in the sounding key.
     var instrument: Instrument { didSet { defaults.set(instrument.rawValue, forKey: "instrument") } }
+    /// Whether the column of diagrams stands beside the chords where there is room for it; hidden until asked for.
+    var showsDiagrams: Bool { didSet { defaults.set(showsDiagrams, forKey: "showsDiagrams") } }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -29,6 +31,7 @@ final class SongPrefs {
         headsetInput = defaults.bool(forKey: "headsetInput")
         lyricsLead = defaults.object(forKey: "lyricsLead") as? Double ?? Self.defaultLead
         instrument = defaults.string(forKey: "instrument").flatMap(Instrument.init) ?? .guitar
+        showsDiagrams = defaults.bool(forKey: "showsDiagrams")
     }
 
     func isInstrumental(_ songID: String) -> Bool { instrumentals.contains(songID) }

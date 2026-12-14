@@ -1,5 +1,5 @@
-// The chords tab: the sheet in monospace with its chords coloured, transposed, the sung line highlighted. On iPad
-// and the Mac the diagrams stand in a column at its right; on iPhone a tap on a chord shows its diagram.
+// The chords tab: the sheet in monospace with its chords coloured, transposed, the sung line highlighted. A tap on a
+// chord shows its diagram, unless the column of diagrams stands at its right (iPad and the Mac, when asked for).
 import RehearsalText
 import SwiftUI
 
@@ -10,7 +10,7 @@ struct ChordsTab: View {
     let onTap: (Int) -> Void
     /// The line kept in view without a highlight: where a take with no timecodes has reached.
     var reached: Int? = nil
-    /// Whether a chord opens its diagram when tapped: on iPhone, where no column shows them.
+    /// Whether a chord opens its diagram when tapped: when no column shows them.
     var tappable = false
 
     @State private var memo = ParsedMemo()

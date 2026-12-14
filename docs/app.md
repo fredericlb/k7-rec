@@ -279,15 +279,17 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
 chord's first fingering. The lookup follows `chordDiagram.ts` (`ROOT_TO_DB`, exact quality, slash form, bare
 triad) and answers nil for what is not a chord; a card with no diagram shows its name alone.
 
-- **Diagrams belong to the chords view, not to a tab of their own.** On iPad and the Mac every chord the song
-  uses, transposed, stands in a 176 pt column at the right of the chords, so a glance finds a shape while the
-  sheet scrolls. On iPhone there is no width for it: each chord in the sheet is a button that opens its diagram
-  in a popover pointing at it. A chord line is cut into runs (`SongText.chordRuns`), chords and the gaps between
+- **Diagrams belong to the chords view, not to a tab of their own.** They are hidden until asked for, so the
+  sheet reads alone: each chord in the sheet is a button that opens its diagram in a popover pointing at it. On
+  iPad and the Mac a button beside the view switch also stands every chord the song uses, transposed, in a 176 pt
+  column at the right of the chords, so a glance finds a shape while the sheet scrolls; the choice is kept
+  (`SongPrefs.showsDiagrams`). On iPhone there is no width for the column. A chord line is cut into runs (`SongText.chordRuns`), chords and the gaps between
   them, and laid side by side in the same monospace, so the columns stay where the text put them.
 - **Guitar or piano is the player's, not the song's.** A switch over the column, and over the iPhone's popover,
   sets `SongPrefs.instrument` for every song. The piano draws `PianoChord.voicing` (RehearsalText): only the
   stretch of keys the chord needs, the right hand's keys lit with their fingers under them, a slash chord's bass
-  paler and marked L.
+  paler and marked L. The first white key carries its letter, so the reader finds the stretch on their
+  own keyboard.
 - **The piano has no capo.** A guitar sheet under a capo names the shapes, not the sound; on the piano the
   chords and their keys move up by the capo's frets (`SongPrefs.shownSemitones`), so they read in the key the
   recording sounds in, and "Capo n" leaves the Chords view. The Tab view keeps it: a tab is a guitar's. What is

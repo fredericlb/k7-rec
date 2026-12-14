@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -92,13 +93,19 @@ fun SongScreen(model: LibraryModel, song: Song, onTakes: () -> Unit, onBack: () 
                 }
                 // The text is written for the hand on the capo, so the note stays whatever the shift; the piano has none.
                 if (song.capo > 0 && (current == SongTab.Tab || !model.piano)) Text("Capo ${song.capo}", color = K7.accentSoft)
+                // Only a wide screen has a column to show; a narrow one opens a chord's shape when it is tapped.
+                if (current == SongTab.Chords && diagramChords.isNotEmpty() && LocalConfiguration.current.screenWidthDp >= 600) {
+                    androidx.compose.material3.TextButton(onClick = model::toggleDiagrams) {
+                        Text(if (model.showDiagrams) "Hide diagrams" else "Show diagrams", color = K7.accentSoft)
+                    }
+                }
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (current) {
                 SongTab.Chords -> if (texts.hasChords) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-                    // A wide screen keeps every chord's shape in a column; a narrow one opens a chord's shape when it is tapped.
-                    val wide = maxWidth >= 600.dp && diagramChords.isNotEmpty()
+                    // A wide screen can keep every chord's shape in a column; without it a chord's shape opens when it is tapped.
+                    val wide = maxWidth >= 600.dp && diagramChords.isNotEmpty() && model.showDiagrams
                     Row(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) {
                             ChordsView(texts.chords, shown, active, seekToLine, onChord = if (wide || diagramChords.isEmpty()) null else ({ chordOpen = it }))

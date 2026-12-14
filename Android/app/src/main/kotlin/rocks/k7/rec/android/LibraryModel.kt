@@ -25,6 +25,9 @@ class LibraryModel(private val context: Context, db: DocStore = SqliteDocStore(c
     /** Guitar or piano; on the piano a capo moves the chords instead of being named (docs/app.md). */
     var piano by mutableStateOf(prefs.piano)
         private set
+    var showDiagrams by mutableStateOf(prefs.showDiagrams)
+        private set
+    fun toggleDiagrams() { showDiagrams = !showDiagrams; prefs.showDiagrams = showDiagrams }
 
     fun choosePiano(on: Boolean) { piano = on; prefs.piano = on }
 

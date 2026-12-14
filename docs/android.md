@@ -55,9 +55,9 @@ It does not record, edit or import, and it has no account, no cloud and no serve
   file has not arrived is shown as pending.
 - **Chord diagrams are the iPhone's, with the same data.** The guitar fingerings are `App/Resources/ChordsDB/guitar.json`,
   copied into the assets at build time; the lookup (`ChordDiagrams`, ported with its rules: exact quality, slash form,
-  bare triad) and the piano voicings are pure Kotlin with tests. A screen 600 dp wide or more keeps every chord of
-  the song in a column at the right of the chords; a narrower one makes each chord in the sheet a link that opens
-  its diagram in a dialog, the chord line staying one `Text` so the columns stay put. Guitar or piano is the
+  bare triad) and the piano voicings are pure Kotlin with tests. Diagrams are hidden until asked for: each chord in
+  the sheet is a link that opens its diagram in a dialog, and a screen 600 dp wide or more has a button that keeps every
+  chord of the song in a column at the right of the chords, the chord line staying one `Text` so the columns stay put. Guitar or piano is the
   reader's, kept for every song; on the piano a capo moves the chords up by its frets instead of being named.
 
 ## Takes

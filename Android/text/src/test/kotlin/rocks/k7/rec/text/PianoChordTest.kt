@@ -32,4 +32,9 @@ class PianoChordTest {
         assertNull(PianoChord.voicing("Hello"))
         assertNull(PianoChord.voicing("N.C."))
     }
+
+    @Test fun aWhiteKeyIsNamedByItsLetter() {
+        assertEquals(listOf("C", "D", "E", "F", "G", "A", "B", "B", "C"), listOf(0, 2, 4, 5, 7, 9, 11, -1, 12).map(PianoChord::whiteName))
+        assertEquals(null, PianoChord.whiteName(1))
+    }
 }

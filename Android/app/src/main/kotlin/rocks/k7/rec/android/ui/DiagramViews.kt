@@ -126,7 +126,7 @@ fun ChordDiagramView(f: ChordFingering, modifier: Modifier = Modifier) {
 private val blacks = setOf(1, 3, 6, 8, 10)
 private fun isBlack(k: Int) = (((k % 12) + 12) % 12) in blacks
 
-/** A piano chord: the keys from a white key below the lowest to one above the highest, the fingers under them, the bass marked L. */
+/** A piano chord: the keys from a white key below the lowest (named) to one above the highest, the fingers under them, the bass marked L. */
 @Composable
 fun PianoChordView(v: PianoVoicing, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
@@ -144,6 +144,8 @@ fun PianoChordView(v: PianoVoicing, modifier: Modifier = Modifier) {
         fun lit(k: Int): Color? = if (k in v.keys) K7.accentSoft else if (k == v.bass) K7.accentSoft.copy(alpha = 0.5f) else null
         for (k in whites) drawRoundRect(lit(k) ?: Color.White.copy(alpha = 0.92f), Offset(x(k) + 0.5f, 0f), Size(ww - 1, h), CornerRadius(3 * density))
         for (k in lo..hi) if (isBlack(k)) drawRoundRect(lit(k) ?: Color.Black, Offset(x(k), 0f), Size(bw, bh), CornerRadius(2 * density))
+        // The first key is named, so the reader finds the stretch on their own keyboard.
+        text(measurer, PianoChord.whiteName(lo).orEmpty(), Offset(ww / 2, h - 8 * density), 10, Color.Black, centerX = true, centerY = true, bold = true)
         fun mark(t: String, k: Int) = text(measurer, t, Offset(x(k) + (if (isBlack(k)) bw else ww) / 2, h + label / 2), 11, K7.textSecondary, centerX = true, centerY = true, bold = true)
         for ((k, fi) in v.keys.zip(v.fingers)) mark("$fi", k)
         v.bass?.let { mark("L", it) }

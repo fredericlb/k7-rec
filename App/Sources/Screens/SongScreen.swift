@@ -55,6 +55,7 @@ struct SongScreen: View {
                 GlassSegments(items: SongTabs.ordered(live).map { ($0, $0.rawValue, !tabs.contains($0)) }, selection: current, wide: metrics.wide) { pick($0) }
                 if metrics.wide {
                     Spacer(minLength: 0)
+                    if current == .chords, live.hasDiagrams { diagramSwitch }
                     if hasStems { versionSwitch }
                     Button { selected = .info } label: {
                         Image(systemName: current == .info ? "info.circle.fill" : "info.circle").font(.system(size: 20)).frame(width: 30, height: 30)
@@ -180,6 +181,19 @@ struct SongScreen: View {
             .accessibilityIdentifier("capo")
     }
 
+    /// Shows or hides the column of chord diagrams, left of the other buttons.
+    private var diagramSwitch: some View {
+        let shown = model.prefs.showsDiagrams
+        return Button { model.prefs.showsDiagrams.toggle() } label: {
+            Image(systemName: model.prefs.instrument.symbol).font(.system(size: 20)).frame(width: 30, height: 30)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .tint(shown ? .accentColor : nil)
+        .accessibilityLabel(shown ? "Hide chord diagrams" : "Show chord diagrams")
+        .accessibilityIdentifier("diagramSwitch")
+    }
+
     /// Full song or instrumental, left of Info; it exists once the song has stems.
     private var versionSwitch: some View {
         let instrumental = model.playsInstrumental(live)
@@ -201,9 +215,10 @@ struct SongScreen: View {
         switch current {
         case .chords:
             let diagrams = live.hasDiagrams ? SongText.diagramChords(chords: live.chords, lyrics: live.lyrics, semitones: semitones) : []
+            let column = metrics.wide && model.prefs.showsDiagrams && !diagrams.isEmpty
             HStack(alignment: .top, spacing: 0) {
-                ChordsTab(text: live.chords, semitones: semitones, active: active, onTap: seek, reached: reached, tappable: !metrics.wide && !diagrams.isEmpty)
-                if metrics.wide, !diagrams.isEmpty { DiagramColumn(chords: diagrams).frame(width: 176).padding(.trailing, metrics.margin) }
+                ChordsTab(text: live.chords, semitones: semitones, active: active, onTap: seek, reached: reached, tappable: !column && !diagrams.isEmpty)
+                if column { DiagramColumn(chords: diagrams).frame(width: 176).padding(.trailing, metrics.margin) }
             }
         case .lyrics: LyricsTab(text: live.lyrics, active: active, onTap: seek, reached: reached)
         case .tab: TabTab(text: live.tab, progress: takeProgress)
