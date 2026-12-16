@@ -1,5 +1,5 @@
 // The rec button beside the tab bar: a tap starts a take in place; while one runs its glass takes the input
-// level's colour, its dot pulses and a tap opens the take's panel. Choices in docs/app.md, "Screens".
+// level's colour, its clock replaces the dot and pulses and a tap opens the take's panel. Choices in docs/app.md, "Screens".
 import SwiftUI
 
 struct RecButton: View {
@@ -14,9 +14,20 @@ struct RecButton: View {
         Button {
             if model.recording { model.recorderOpen = true } else { Task { await model.startTake(song: model.songForTake) } }
         } label: {
-            ZStack {
-                Circle().strokeBorder(k7.record, lineWidth: 2.2).frame(width: 30, height: 30)
-                Circle().fill(k7.record).frame(width: 12.5, height: 12.5).opacity(pulsing && dim ? 0.35 : 1)
+            Group {
+                if model.recording {
+                    TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+                        Text(runClock(model.recorder.elapsed)).font(.system(size: 15, weight: .semibold))
+                            .monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
+                            .foregroundStyle(k7.record).opacity(pulsing && dim ? 0.55 : 1)
+                    }
+                    .padding(.horizontal, 6)
+                } else {
+                    ZStack {
+                        Circle().strokeBorder(k7.record, lineWidth: 2.2).frame(width: 30, height: 30)
+                        Circle().fill(k7.record).frame(width: 12.5, height: 12.5)
+                    }
+                }
             }
             .frame(width: size, height: size)
             .contentShape(Circle())
@@ -52,6 +63,12 @@ struct RecButton: View {
         withAnimation(.easeOut(duration: 0.4)) { meter = 0 }
     }
 
-    /// The dot pulses while a take runs behind a closed panel, so recording is never invisible.
+    /// The take's clock, with an hour once it has one.
+    private func runClock(_ t: TimeInterval) -> String {
+        let s = Int(t)
+        return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : clock(t)
+    }
+
+    /// The clock pulses while a take runs behind a closed panel, so recording is never invisible.
     private var pulsing: Bool { model.recording && !model.recorderOpen && !reduceMotion }
 }

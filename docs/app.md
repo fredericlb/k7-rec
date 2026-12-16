@@ -133,8 +133,8 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
   red at full level, so a glance tells whether the take is too quiet or clipping. The level is followed like a
   meter's needle (`LevelMeter.follow`): every 50 ms, only while a take runs, it rises half the way to the new
   level and falls 15%, and each step is animated, so the colour glides instead of flickering; a rest or a
-  stop fades it out. The dot pulses whenever the panel is closed, so recording is never
-  invisible, and a tap opens the take panel as a sheet. The metronome is a menu in the panel's header,
+  stop fades it out. While a take runs the button shows its clock instead of the dot, and the clock pulses
+  whenever the panel is closed, so recording is never invisible; a tap opens the take panel as a sheet. The metronome is a menu in the panel's header,
   reached while idle from the button's context menu. The screens stay usable under a running take.
 - **The panel draws the running take**: clock, input level on a decibel scale (`Logic/LevelMeter.swift`), and
   the last 30 seconds of its envelope, re-levelled to the loudest bucket so far (`Logic/LiveTake.swift`).
