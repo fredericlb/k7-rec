@@ -8,23 +8,21 @@ struct SettingsScreen: View {
     private var metrics: Metrics { Metrics(sizeClass) }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                if metrics.wide {
-                    HStack(alignment: .top, spacing: K7Space.s24) {
-                        VStack(spacing: K7Space.s24) { playing; recording; icloud; about }
-                        VStack(spacing: K7Space.s24) { server; AndroidPushCard(); RemoteCard() }
-                    }
-                    .padding(.horizontal, metrics.margin).padding(.top, 8)
-                } else {
-                    VStack(spacing: K7Space.s24) { playing; recording; server; AndroidPushCard(); RemoteCard(); icloud; about }
-                        .padding(.horizontal, metrics.margin).padding(.top, 8)
+        ScrollView {
+            if metrics.wide {
+                HStack(alignment: .top, spacing: K7Space.s24) {
+                    VStack(spacing: K7Space.s24) { playing; recording; icloud; about }
+                    VStack(spacing: K7Space.s24) { server; AndroidPushCard(); RemoteCard() }
                 }
+                .padding(.horizontal, metrics.margin).padding(.top, 8)
+            } else {
+                VStack(spacing: K7Space.s24) { playing; recording; server; AndroidPushCard(); RemoteCard(); icloud; about }
+                    .padding(.horizontal, metrics.margin).padding(.top, 8)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .screenBackground()
-            .k7Header("Settings", subtitle: "K7 REC \(version)")
         }
+        .scrollDismissesKeyboard(.interactively)
+        .screenBackground()
+        .k7Header("Settings", subtitle: "K7 REC \(version)")
     }
 
     private var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }

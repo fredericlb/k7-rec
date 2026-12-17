@@ -8,6 +8,7 @@ struct SongsScreen: View {
     @State private var pickFolder = false
     @State private var path: [Song] = []
     @State private var browsingServer = false
+    @State private var settingsOpen = false
     @State private var missingOpen = false
     @State private var missingArtist = ""
     @State private var missingTitle = ""
@@ -76,12 +77,17 @@ struct SongsScreen: View {
             .onChange(of: model.library.songs.allTags) { _, tags in pickedTags = pickedTags.filter { p in tags.contains { $0.lowercased() == p.lowercased() } } }
             .onChange(of: model.library.songs.count) { if DebugLaunch.openFirst, path.isEmpty, let s = model.library.songs.first { path = [s] } }
             .navigationDestination(for: Song.self) { SongScreen(song: $0) }
+            .navigationDestination(isPresented: $settingsOpen) { SettingsScreen() }
             .onChange(of: model.sharedSong, initial: true) { _, id in
                 guard let id, let song = model.library.songs.first(where: { $0.id == id }) else { return }
                 path = [song]
                 model.sharedSong = nil
             }
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { settingsOpen = true } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Settings")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("New song", systemImage: "square.and.pencil") { newOpen = true }

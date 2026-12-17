@@ -21,6 +21,7 @@ packages:
   RehearsalSFTP: {path: ../Packages/RehearsalSFTP}
   RehearsalPush: {path: ../Packages/RehearsalPush}
   RehearsalRemote: {path: ../Packages/RehearsalRemote}
+  RehearsalTraining: {path: ../Packages/RehearsalTraining}
 targets:
   K7Rec:
     type: application
@@ -39,6 +40,7 @@ targets:
       - package: RehearsalSFTP
       - package: RehearsalPush
       - package: RehearsalRemote
+      - package: RehearsalTraining
       - target: ShareExtension
       - target: Widgets
     settings:

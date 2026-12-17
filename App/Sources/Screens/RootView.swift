@@ -3,14 +3,14 @@
 import SwiftUI
 
 enum AppTab: String, CaseIterable {
-    case songs = "Songs", takes = "Takes", productions = "Productions", settings = "Settings"
+    case songs = "Songs", takes = "Takes", productions = "Productions", training = "Training"
 
     var symbol: String {
         switch self {
         case .songs: "music.note"
         case .takes: "waveform"
         case .productions: "headphones"
-        case .settings: "slider.horizontal.3"
+        case .training: "graduationcap"
         }
     }
 }
@@ -89,7 +89,7 @@ struct RootView: View {
         case .songs: SongsScreen()
         case .takes: TakesScreen()
         case .productions: ProductionsScreen()
-        case .settings: SettingsScreen()
+        case .training: TrainingScreen()
         }
     }
 

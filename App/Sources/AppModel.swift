@@ -10,6 +10,11 @@ final class AppModel {
     let recorder: TakeRecording
     let player: TakePlaying
     let scorePlayer: ScorePlaying
+    /// The piano the training exercises sound notes through, and what they keep (docs/training.md).
+    let tones: TonePlaying
+    let training: TrainingProgress
+    /// The MIDI keyboards the exercises listen to.
+    let midi: MIDIKeys
     let moments: MomentKeeping
     let prefs: SongPrefs
     let stems: StemMaking
@@ -62,6 +67,9 @@ final class AppModel {
         recorder: TakeRecording? = nil,
         player: TakePlaying? = nil,
         scorePlayer: ScorePlaying? = nil,
+        tones: TonePlaying? = nil,
+        training: TrainingProgress? = nil,
+        midi: MIDIKeys? = nil,
         moments: MomentKeeping? = nil,
         prefs: SongPrefs? = nil,
         stems: StemMaking? = nil,
@@ -75,6 +83,9 @@ final class AppModel {
         self.recorder = recorder ?? FakeTakeRecorder()
         self.player = player ?? FakeTakePlayer()
         self.scorePlayer = scorePlayer ?? FakeScorePlayer()
+        self.tones = tones ?? FakeTonePlayer()
+        self.midi = midi ?? FakeMIDIKeys()
+        self.training = training ?? TrainingProgress(defaults: UserDefaults(suiteName: "training-\(UUID().uuidString)") ?? .standard)
         self.moments = moments ?? FakeMomentKeeper()
         self.stems = stems ?? FakeStemMaker()
         self.lyrics = lyrics ?? FakeLyricsFetcher()
@@ -105,7 +116,7 @@ final class AppModel {
         let model = AppModel(
             library: StoreSongLibrary(store: store, songsFolder: paths.songs),
             recorder: StoreTakeRecorder(store: store, takesFolder: paths.takes, headsetInput: { prefs.headsetInput }),
-            player: PackagePlayer(), scorePlayer: MIDIScorePlayer(), moments: StoreMoments(store: store),
+            player: PackagePlayer(), scorePlayer: MIDIScorePlayer(), tones: SamplerTones(), training: TrainingProgress(), midi: CoreMIDIKeys(), moments: StoreMoments(store: store),
             prefs: prefs, stems: LiveStemMaker(songs: paths.songs, models: paths.models), lyrics: LRCLibClient(), server: ServerAccount(files: ServerFiles(), secrets: KeychainStore()))
         model.notice = failure
         model.productions = ProductionLibrary(folder: paths.productions)

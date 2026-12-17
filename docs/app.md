@@ -114,11 +114,12 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
 
 ## Screens
 
-- **Songs, Takes, Productions, Settings under one floating glass bar**, centred at the bottom on iPhone, iPad and the Mac
+- **Songs, Takes, Productions, Training under one floating glass bar**, centred at the bottom on iPhone, iPad and the Mac
   alike, with the rec button beside it (the K7 TabBar). It is the app's own bar, not a `TabView`: the system
   bar sits at the top on iPad and in the title bar on the Mac, where the design has none. The four tabs stay
   alive behind the one in front, so a switch keeps their pages; picking the tab in front again goes back to
-  its list. Content scrolls under the bar.
+  its list. Content scrolls under the bar. Training is a list of exercises (`docs/training.md`). Settings is not a tab: a gear at the top right of the Songs list, left of the
+  Add song button, pushes it.
 - **A song is one column of views** (`packages/ui-library/docs/songPlayer.md`): it opens on chords (with their
   diagrams, "Chord diagrams" below), else lyrics, else sheets, picked from the glass view switch under the waveform.
   The switch always holds Chords, Lyrics, Sheets and Tab, those with content first: one with nothing yet comes
