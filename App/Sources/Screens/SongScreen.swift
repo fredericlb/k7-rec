@@ -10,7 +10,7 @@ enum SongTab: String, CaseIterable {
 }
 
 /// Which file the song's one importer is asked for.
-private enum PickKind { case sheet, lrc }
+private enum PickKind { case sheet, tabFile, lrc }
 
 struct SongScreen: View {
     @Environment(AppModel.self) private var model
@@ -83,6 +83,7 @@ struct SongScreen: View {
                 downloadLyrics: { menuOpen = false; Task { await model.downloadLyrics(for: live) } },
                 stems: { menuOpen = false; stemsOpen = true },
                 addSheet: { menuOpen = false; picking = .sheet; pickedKind = .sheet },
+                addTabFile: { menuOpen = false; picking = .tabFile; pickedKind = .tabFile },
                 info: metrics.wide ? nil : { menuOpen = false; selected = .info },
                 favorite: metrics.wide ? nil : { menuOpen = false; Task { await model.toggleFavorite(live) } },
                 instrumental: metrics.wide || !hasStems ? nil : model.playsInstrumental(live),
@@ -114,7 +115,7 @@ struct SongScreen: View {
         ) { result in
             let kind = pickedKind
             guard case .success(let url) = result else { return }
-            Task { if kind == .lrc { await importLRC(url) } else { await report(await model.library.addSheet(from: url, to: live)) } }
+            Task { if kind == .lrc { await importLRC(url) } else { await report(await model.library.addSheet(from: url, to: live, inTab: kind == .tabFile)) } }
         }
     }
 
@@ -169,7 +170,8 @@ struct SongScreen: View {
             importLRC: { picking = .lrc; pickedKind = .lrc },
             downloadLyrics: { Task { await model.downloadLyrics(for: live) } },
             stems: { stemsOpen = true },
-            addSheet: { picking = .sheet; pickedKind = .sheet })
+            addSheet: { picking = .sheet; pickedKind = .sheet },
+            addTabFile: { picking = .tabFile; pickedKind = .tabFile })
     }
 
     /// "Capo 3" above the chords and the tab, which are written for the hand on the capo.
@@ -221,7 +223,10 @@ struct SongScreen: View {
                 if column { DiagramColumn(chords: diagrams).frame(width: 176).padding(.trailing, metrics.margin) }
             }
         case .lyrics: LyricsTab(text: live.lyrics, active: active, onTap: seek, reached: reached)
-        case .tab: TabTab(text: live.tab, progress: takeProgress)
+        case .tab:
+            if live.tabFiles.isEmpty { TabTab(text: live.tab, progress: takeProgress) } else {
+                TabFilesTab(song: live, progress: takeProgress) { picking = .tabFile; pickedKind = .tabFile }
+            }
         case .sheets: SheetsTab(song: live) { picking = .sheet; pickedKind = .sheet }
         case .info: InfoTab(song: live)
         }
@@ -304,7 +309,7 @@ enum SongTabs {
         if song.hasChords { out.append(.chords) }
         if song.hasLyrics { out.append(.lyrics) }
         if song.hasSheets { out.append(.sheets) }
-        if song.hasTab { out.append(.tab) }
+        if song.hasTab || !song.tabFiles.isEmpty { out.append(.tab) }
         return out
     }
 

@@ -77,7 +77,7 @@ struct SheetsTab: View {
 }
 
 /// One sheet over the whole screen, with a button that shrinks it back.
-private struct FullScreenSheet: View {
+struct FullScreenSheet: View {
     let sheet: SongSheet
     let songID: String
     let close: () -> Void

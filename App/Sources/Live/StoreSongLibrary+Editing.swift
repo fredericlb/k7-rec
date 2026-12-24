@@ -52,11 +52,12 @@ extension StoreSongLibrary {
         } catch { return error.localizedDescription }
     }
 
-    func addSheet(from url: URL, to song: Song) async -> String? {
+    func addSheet(from url: URL, to song: Song, inTab: Bool) async -> String? {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         let folder = folderName(song), fm = FileManager.default
-        let dir = root.appendingPathComponent(folder).appendingPathComponent("sheets", isDirectory: true)
+        let sub = inTab ? "tabs" : "sheets"
+        let dir = root.appendingPathComponent(folder).appendingPathComponent(sub, isDirectory: true)
         let name = uniqueName(url.lastPathComponent, in: dir)
         let songID = song.id
         do {
@@ -64,7 +65,7 @@ extension StoreSongLibrary {
             try fm.copyItem(at: url, to: dir.appendingPathComponent(name))
             try await store.write { tx in
                 let rows = try tx.list(Query<SongFile>(where: [Filter("songId", equals: .text(songID))]))
-                try tx.put(SongFile(id: "\(songID):sheets/\(name)", songId: songID, kind: .sheet, path: "\(folder)/sheets/\(name)",
+                try tx.put(SongFile(id: "\(songID):\(sub)/\(name)", songId: songID, kind: .sheet, path: "\(folder)/\(sub)/\(name)",
                                     name: name, position: (rows.map(\.position).max() ?? -1) + 1))
             }
             await refresh()

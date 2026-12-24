@@ -1,5 +1,6 @@
 // SongFolder.swift — reads a song folder (`song.yaml` and the files beside it) into a Song and its SongFiles.
 // What a reader gets wrong: only uuid, title, artist, tags, capo and the sheets' order are read; the rest is left alone.
+// Files under `tabs/` are sheet rows too: the app tells a tab's file from a sheet by that folder.
 
 import CryptoKit
 import Foundation
@@ -35,6 +36,8 @@ public enum SongFolder {
         }) { add(.audio, master, name: "original") }
         for (file, kind) in texts where exists(file) { add(kind, file, name: file) }
         for sheet in try sheets(folder, meta) { add(.sheet, sheet.file, name: sheet.name, mime: sheet.mime) }
+        let tabDir = folder.appendingPathComponent("tabs")
+        for name in ((try? fm.contentsOfDirectory(atPath: tabDir.path)) ?? []).sorted() where !name.hasPrefix(".") { add(.sheet, "tabs/\(name)", name: name) }
         return (song, files)
     }
 

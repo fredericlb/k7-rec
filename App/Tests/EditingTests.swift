@@ -76,14 +76,27 @@ final class EditingTests: XCTestCase {
         let (lib, _, root, dir) = try await imported()
         let pdf = root.appendingPathComponent("score.pdf")
         try Data("%PDF".utf8).write(to: pdf)
-        _ = await lib.addSheet(from: pdf, to: lib.songs[0])
-        _ = await lib.addSheet(from: pdf, to: lib.songs[0])
+        _ = await lib.addSheet(from: pdf, to: lib.songs[0], inTab: false)
+        _ = await lib.addSheet(from: pdf, to: lib.songs[0], inTab: false)
         XCTAssertEqual(lib.songs[0].sheets.map(\.name), ["score.pdf", "score 2.pdf"])
         XCTAssertTrue(FileManager.default.fileExists(atPath: dir.appendingPathComponent("sheets/score 2.pdf").path))
         let first = lib.songs[0].sheets[0]
         _ = await lib.removeSheet(first, from: lib.songs[0])
         XCTAssertEqual(lib.songs[0].sheets.map(\.name), ["score 2.pdf"])
         XCTAssertFalse(FileManager.default.fileExists(atPath: first.url.path))
+    }
+
+    func testATabFileGoesToTheTabsFolderAndNotToTheSheets() async throws {
+        let (lib, _, root, dir) = try await imported()
+        let png = root.appendingPathComponent("riff.png")
+        try Data("png".utf8).write(to: png)
+        _ = await lib.addSheet(from: png, to: lib.songs[0], inTab: true)
+        XCTAssertEqual(lib.songs[0].tabFiles.map(\.name), ["riff.png"])
+        XCTAssertTrue(lib.songs[0].sheets.isEmpty)
+        XCTAssertFalse(lib.songs[0].hasSheets)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: dir.appendingPathComponent("tabs/riff.png").path))
+        _ = await lib.removeSheet(lib.songs[0].tabFiles[0], from: lib.songs[0])
+        XCTAssertTrue(lib.songs[0].tabFiles.isEmpty)
     }
 
     func testTitleArtistAndTagsAreKeptOnTheSongRowAndShownAtOnce() async throws {

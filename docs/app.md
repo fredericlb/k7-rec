@@ -268,6 +268,10 @@ speaker is picked up by the microphone; headphones are not), and K7 REC in an au
   decode (4096 px on the long side), made off the main actor, and MusicXML scores through Verovio (`docs/score.md`).
   The picked sheet goes full screen from the expand button at the top right of the tab, a full-screen cover
   with one button that shrinks it back, so a sheet is read without the song screen's header and switch.
+- **A tab can be a PDF or an image as well as text.** Those files are copied into the song's `tabs/` folder and are
+  `sheet` rows, told from a sheet by that folder, so no store kind is added that an older reader would take for
+  lyrics. The Tab view then shows chips (the written tab, then each file) over the same viewer as the sheets; with
+  no file it is the written tab alone. "Add a tab file" is in the song menu and the chips' "+".
 - **Title, artist and tags are edited in the Info tab, on the row only**, saved as each is made (a field on
   return or on leaving the tab, a tag chip at once); an emptied title keeps the one before. The copy's
   `song.yaml` gets only the uuid, so a re-import reads title and artist from the source again; it takes the

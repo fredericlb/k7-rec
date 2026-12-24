@@ -69,13 +69,15 @@ struct SongImporter: Sendable {
             let (from, to) = (old.appendingPathComponent(file), fresh.appendingPathComponent(file))
             if fm.fileExists(atPath: from.path), !fm.fileExists(atPath: to.path) { try fm.copyItem(at: from, to: to) }
         }
-        let sheets = old.appendingPathComponent("sheets", isDirectory: true)
-        let names = ((try? fm.contentsOfDirectory(atPath: sheets.path)) ?? []).filter { !$0.hasPrefix(".") }
-        guard !names.isEmpty else { return }
-        let target = fresh.appendingPathComponent("sheets", isDirectory: true)
-        try fm.createDirectory(at: target, withIntermediateDirectories: true)
-        for name in names where !fm.fileExists(atPath: target.appendingPathComponent(name).path) {
-            try fm.copyItem(at: sheets.appendingPathComponent(name), to: target.appendingPathComponent(name))
+        for sub in ["sheets", "tabs"] {
+            let dir = old.appendingPathComponent(sub, isDirectory: true)
+            let names = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).filter { !$0.hasPrefix(".") }
+            guard !names.isEmpty else { continue }
+            let target = fresh.appendingPathComponent(sub, isDirectory: true)
+            try fm.createDirectory(at: target, withIntermediateDirectories: true)
+            for name in names where !fm.fileExists(atPath: target.appendingPathComponent(name).path) {
+                try fm.copyItem(at: dir.appendingPathComponent(name), to: target.appendingPathComponent(name))
+            }
         }
     }
 

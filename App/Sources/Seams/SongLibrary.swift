@@ -19,6 +19,8 @@ struct Song: Identifiable, Hashable {
     /// The capo's fret, 0 when there is none.
     var capo = 0
     var sheets: [SongSheet] = []
+    /// PDFs and images of the song's `tabs/` folder, shown by the Tab view beside the written tab.
+    var tabFiles: [SongSheet] = []
     /// The song's folder under the songs folder, empty when no file names it.
     var folder = ""
     var added = Date()
@@ -77,7 +79,8 @@ protocol SongLibrary: AnyObject {
     func wave(of song: Song) async -> Wave
     /// Writes a text of the song's folder; an emptied text removes its file. Returns a message on failure.
     func saveText(_ kind: TextKind, _ text: String, for song: Song) async -> String?
-    func addSheet(from url: URL, to song: Song) async -> String?
+    /// Copies `url` into the song's `sheets/` folder, or its `tabs/` folder when `inTab`.
+    func addSheet(from url: URL, to song: Song, inTab: Bool) async -> String?
     func removeSheet(_ sheet: SongSheet, from song: Song) async -> String?
     /// Writes the song's title, artist and tags; another device gets them through the records.
     func setInfo(title: String, artist: String, tags: [String], for song: Song) async -> String?
@@ -131,13 +134,14 @@ final class FakeSongLibrary: SongLibrary {
         return nil
     }
 
-    func addSheet(from url: URL, to song: Song) async -> String? {
-        edit(song) { $0.sheets.append(SongSheet(id: url.lastPathComponent, name: url.lastPathComponent, url: url)); $0.hasSheets = true }
+    func addSheet(from url: URL, to song: Song, inTab: Bool) async -> String? {
+        let file = SongSheet(id: url.lastPathComponent, name: url.lastPathComponent, url: url)
+        edit(song) { if inTab { $0.tabFiles.append(file) } else { $0.sheets.append(file); $0.hasSheets = true } }
         return nil
     }
 
     func removeSheet(_ sheet: SongSheet, from song: Song) async -> String? {
-        edit(song) { $0.sheets.removeAll { $0.id == sheet.id }; $0.hasSheets = !$0.sheets.isEmpty }
+        edit(song) { $0.sheets.removeAll { $0.id == sheet.id }; $0.tabFiles.removeAll { $0.id == sheet.id }; $0.hasSheets = !$0.sheets.isEmpty }
         return nil
     }
 

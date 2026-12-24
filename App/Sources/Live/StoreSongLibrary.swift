@@ -83,12 +83,14 @@ final class StoreSongLibrary: SongLibrary {
                 own.first { $0.kind == kind }.flatMap { try? String(contentsOf: root.appendingPathComponent($0.path), encoding: .utf8) }
             }
             let chords = text(.chords), lyrics = text(.lyrics), tab = text(.tabs)
+            func inTabs(_ f: SongFile) -> Bool { f.path.split(separator: "/").dropFirst().first == "tabs" }
             return Song(
                 id: row.id, title: row.title, artist: row.artist, hasChords: chords != nil, hasLyrics: lyrics != nil,
-                hasTab: tab != nil, hasSheets: own.contains { $0.kind == .sheet },
+                hasTab: tab != nil, hasSheets: own.contains { $0.kind == .sheet && !inTabs($0) },
                 hasDiagrams: !SongText.diagramChords(chords: chords ?? "", lyrics: lyrics ?? "", semitones: 0).isEmpty,
                 chords: chords ?? "", lyrics: lyrics ?? "", tab: tab ?? "", tags: row.tags, favorite: row.favorite, capo: row.capo,
-                sheets: own.filter { $0.kind == .sheet }.map { SongSheet(id: $0.id, name: $0.name, url: root.appendingPathComponent($0.path)) },
+                sheets: own.filter { $0.kind == .sheet && !inTabs($0) }.map { SongSheet(id: $0.id, name: $0.name, url: root.appendingPathComponent($0.path)) },
+                tabFiles: own.filter { $0.kind == .sheet && inTabs($0) }.map { SongSheet(id: $0.id, name: $0.name, url: root.appendingPathComponent($0.path)) },
                 folder: row.folder.isEmpty ? own.first.map { String($0.path.prefix { $0 != "/" }) } ?? "" : row.folder,
                 added: Date(timeIntervalSince1970: row.createdAt),
                 audioURL: own.first { $0.kind == .audio }.map { root.appendingPathComponent($0.path) })

@@ -10,6 +10,7 @@ struct SongMenu: View {
     let downloadLyrics: () -> Void
     let stems: () -> Void
     let addSheet: () -> Void
+    let addTabFile: () -> Void
     /// What does not fit beside the iPhone's view switch: Info, and the instrumental switch once there are stems.
     var info: (() -> Void)?
     /// What does not fit in the iPhone's bar: the star.
@@ -30,7 +31,7 @@ struct SongMenu: View {
                     .accessibilityIdentifier("versionSwitch")
             }
             if favorite != nil || info != nil || instrumental != nil { Divider() }
-            SongActions(song: song, edit: edit, importLRC: importLRC, downloadLyrics: downloadLyrics, stems: stems, addSheet: addSheet)
+            SongActions(song: song, edit: edit, importLRC: importLRC, downloadLyrics: downloadLyrics, stems: stems, addSheet: addSheet, addTabFile: addTabFile)
         }
         .tint(k7.text)
         .padding()
@@ -48,6 +49,7 @@ struct SongActions: View {
     let downloadLyrics: () -> Void
     let stems: () -> Void
     let addSheet: () -> Void
+    let addTabFile: () -> Void
 
     var body: some View {
         Group {
@@ -55,6 +57,7 @@ struct SongActions: View {
             ForEach(TextKind.allCases.filter(has)) { kind in
                 Button("Edit \(kind.title.lowercased())", systemImage: "text.alignleft") { edit(kind) }
             }
+            Button("Add a tab file", systemImage: "doc.badge.plus") { addTabFile() }
             if song.sheets.count == 1 { Button("Add another sheet", systemImage: "doc.badge.plus") { addSheet() } }
             // Timing, LRCLIB and stems follow a recording; a song made without audio has none of them.
             if song.audioURL != nil {

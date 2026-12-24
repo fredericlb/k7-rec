@@ -34,6 +34,14 @@ import Testing
         #expect(files.allSatisfy { $0.songId == song.id })
     }
 
+    @Test func filesUnderTabsAreSheetRowsInThatFolder() throws {
+        let dir = try folder(nil, files: ["sheets/a.pdf"])
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("tabs"), withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: dir.appendingPathComponent("tabs/riff.png"))
+        let (_, files) = try SongFolder.read(dir, destination: "D")
+        #expect(files.map(\.path) == ["D/sheets/a.pdf", "D/tabs/riff.png"] && files.allSatisfy { $0.kind == .sheet })
+    }
+
     @Test func aSidecarMadeInTheAppReadsBackAsASongWithNoFile() throws {
         let yaml = try SongFolder.sidecar(uuid: "ab12", title: "Yes: 1969", artist: "#1 Band")
         let dir = try folder(yaml, files: [])
