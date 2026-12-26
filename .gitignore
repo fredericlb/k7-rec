@@ -7,3 +7,5 @@
 App/Models/
 # Local build products (xcodebuild -derivedDataPath)
 App/build/
+build/
+Packages/*/build/
