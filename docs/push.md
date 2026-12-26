@@ -1,10 +1,13 @@
-# Push to Android
+# Push to Android and Apple TV
 
 The iPhone sends its library to the Android app over the local network. `docs/android.md` says why the
 Android side is the server; this page is the protocol both sides keep.
 
 ## Choices
 
+- **The iPhone keeps every receiver it paired**, each known by its certificate and sent to on its own; pairing the
+  same one again replaces it. The Apple TV app is such a receiver (`docs/tv.md`): where this page says Android, it
+  serves the same requests.
 - **Android keeps its port between Receive sessions** (saved the first time, replaced only when taken), and the
   iPhone keeps the host and port it paired on. A phone paired through Bonjour is also kept by its service name, and
   its address is looked up again at each send; one typed by hand keeps the address typed.

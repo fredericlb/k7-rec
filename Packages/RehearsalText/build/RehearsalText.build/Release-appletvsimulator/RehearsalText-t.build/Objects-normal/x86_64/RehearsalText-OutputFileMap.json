@@ -1,0 +1,56 @@
+{
+  "" : {
+    "const-values" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/RehearsalText-primary.swiftconstvalues",
+    "dependencies" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/RehearsalText-primary.d",
+    "diagnostics" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/RehearsalText-primary.dia",
+    "emit-module-dependencies" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/RehearsalText-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/RehearsalText-primary-emit-module.dia",
+    "pch" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/RehearsalText-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/RehearsalText-primary.swiftdeps"
+  },
+  "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/Sources/RehearsalText/Chord.swift" : {
+    "index-unit-output-path" : "/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/Chord.o",
+    "llvm-bc" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/Chord.bc",
+    "object" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/Chord.o"
+  },
+  "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/Sources/RehearsalText/ChordSheet.swift" : {
+    "index-unit-output-path" : "/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/ChordSheet.o",
+    "llvm-bc" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/ChordSheet.bc",
+    "object" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/ChordSheet.o"
+  },
+  "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/Sources/RehearsalText/LRC.swift" : {
+    "index-unit-output-path" : "/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/LRC.o",
+    "llvm-bc" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/LRC.bc",
+    "object" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/LRC.o"
+  },
+  "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/Sources/RehearsalText/LineAlign.swift" : {
+    "index-unit-output-path" : "/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/LineAlign.o",
+    "llvm-bc" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/LineAlign.bc",
+    "object" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/LineAlign.o"
+  },
+  "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/Sources/RehearsalText/LyricsTiming.swift" : {
+    "index-unit-output-path" : "/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/LyricsTiming.o",
+    "llvm-bc" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/LyricsTiming.bc",
+    "object" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/LyricsTiming.o"
+  },
+  "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/Sources/RehearsalText/PianoChord.swift" : {
+    "index-unit-output-path" : "/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/PianoChord.o",
+    "llvm-bc" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/PianoChord.bc",
+    "object" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/PianoChord.o"
+  },
+  "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/Sources/RehearsalText/Rx.swift" : {
+    "index-unit-output-path" : "/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/Rx.o",
+    "llvm-bc" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/Rx.bc",
+    "object" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/Rx.o"
+  },
+  "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/Sources/RehearsalText/SongFolderLayout.swift" : {
+    "index-unit-output-path" : "/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/SongFolderLayout.o",
+    "llvm-bc" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/SongFolderLayout.bc",
+    "object" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/SongFolderLayout.o"
+  },
+  "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/Sources/RehearsalText/Tablature.swift" : {
+    "index-unit-output-path" : "/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/Tablature.o",
+    "llvm-bc" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/Tablature.bc",
+    "object" : "/Users/mahrave/Src/k7-rec/Packages/RehearsalText/build/RehearsalText.build/Release-appletvsimulator/RehearsalText-t.build/Objects-normal/x86_64/Tablature.o"
+  }
+}

@@ -1,0 +1,4 @@
+module RehearsalText {
+header "RehearsalText-Swift.h"
+export *
+}

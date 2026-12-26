@@ -1,0 +1,4 @@
+module RehearsalReceive {
+header "RehearsalReceive-Swift.h"
+export *
+}

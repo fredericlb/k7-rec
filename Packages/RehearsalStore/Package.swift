@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "RehearsalStore",
-    platforms: [.iOS(.v17), .macOS(.v14)],
+    platforms: [.iOS(.v17), .macOS(.v14), .tvOS(.v17)],
     products: [.library(name: "RehearsalStore", targets: ["RehearsalStore"])],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift", exact: "7.12.0"),

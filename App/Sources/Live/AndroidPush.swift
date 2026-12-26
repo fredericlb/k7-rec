@@ -1,5 +1,5 @@
-// The push to the user's Android phone: finding it, pairing once, sending the library (docs/push.md).
-// What a reader gets wrong: an empty or unopened library is never pushed, since the commit would empty the phone.
+// The push to the user's receivers (Android, Apple TV): finding one, pairing once, sending the library (docs/push.md).
+// What a reader gets wrong: an empty or unopened library is never pushed, since the commit would empty the receiver.
 import Foundation
 import Network
 import Observation
@@ -38,7 +38,8 @@ final class DefaultsHashCache: FileHashCache, @unchecked Sendable {
 
 @Observable @MainActor
 final class AndroidPush {
-    private(set) var paired: PairedDevice?
+    /// Every receiver paired with, in the order they were.
+    private(set) var paired: [PairedDevice] = []
     private(set) var found: [FoundPhone] = []
     private(set) var busy = false
     private(set) var failure: String?
@@ -52,13 +53,18 @@ final class AndroidPush {
     @ObservationIgnored private let records: @Sendable () async throws -> [String: Data]
     @ObservationIgnored private let cache = DefaultsHashCache()
     @ObservationIgnored private var browser: NWBrowser?
-    private static let key = "androidPush.device"
+    private static let key = "androidPush.devices"
+    /// Where the one receiver of an earlier version was kept.
+    private static let oldKey = "androidPush.device"
 
     init(secrets: SecretStore = MemorySecrets(), root: URL = FileManager.default.temporaryDirectory,
          records: @escaping @Sendable () async throws -> [String: Data] = { throw PushFailure.libraryNotOpen }) {
         (self.secrets, self.root, self.records) = (secrets, root, records)
         (code, address) = (DebugLaunch.pushCode, DebugLaunch.pushAddress)
-        paired = secrets.secret(for: Self.key).flatMap { $0.data(using: .utf8) }.flatMap { try? JSONDecoder().decode(PairedDevice.self, from: $0) }
+        func stored<T: Decodable>(_ key: String) -> T? {
+            secrets.secret(for: key).flatMap { $0.data(using: .utf8) }.flatMap { try? JSONDecoder().decode(T.self, from: $0) }
+        }
+        paired = stored(Self.key) ?? (stored(Self.oldKey) as PairedDevice?).map { [$0] } ?? []
     }
 
     enum PushFailure: Error { case libraryNotOpen, nothingToSend }
@@ -108,24 +114,35 @@ final class AndroidPush {
         let digits = code.filter(\.isNumber)
         guard digits.count == 6 else { throw PushError.notReachable("Type the 6 digits the phone shows.") }
         let device = try await Pairing.pair(host: host, port: port, code: digits, name: name, service: service)
-        if let data = try? JSONEncoder().encode(device) { secrets.set(String(decoding: data, as: UTF8.self), for: Self.key) }
-        paired = device
+        keep(device)
         code = ""
         status = "Paired with \(name)."
     }
 
-    func forget() {
-        secrets.set(nil, for: Self.key)
-        paired = nil
+    /// The same receiver (its certificate) paired again takes its own place.
+    func keep(_ device: PairedDevice) {
+        if let i = paired.firstIndex(where: { $0.fingerprint == device.fingerprint }) { paired[i] = device } else { paired.append(device) }
+        save()
+    }
+
+    func forget(_ device: PairedDevice) {
+        paired.removeAll { $0.fingerprint == device.fingerprint }
+        save()
         status = ""
         failure = nil
     }
 
+    private func save() {
+        secrets.set(nil, for: Self.oldKey)
+        let data = paired.isEmpty ? nil : try? JSONEncoder().encode(paired)
+        secrets.set(data.map { String(decoding: $0, as: UTF8.self) }, for: Self.key)
+    }
+
     // MARK: sending
 
-    func send() async {
-        guard var device = paired else { return }
-        await run("Sending") {
+    func send(to target: PairedDevice) async {
+        var device = target
+        await run("Sending", to: target) {
             // A phone found by Bonjour may have another address now; one not in sight keeps the saved one.
             if let name = device.service, let phone = self.found.first(where: { $0.name == name }),
                let (host, port) = try? await Self.resolve(phone.endpoint) {
@@ -140,8 +157,8 @@ final class AndroidPush {
             let result = try await Pusher(transport: device.transport).run(records: rows, files: scan.files) { p in
                 Task { @MainActor in self.status = Self.describe(p) }
             }
-            var text = "Sent \(result.recordsSent) records and \(result.filesSent) files."
-            if result.removedRecords + result.removedFiles > 0 { text += " The phone dropped \(result.removedRecords + result.removedFiles) it no longer needs." }
+            var text = "Sent to \(device.name): \(result.recordsSent) records and \(result.filesSent) files."
+            if result.removedRecords + result.removedFiles > 0 { text += " It dropped \(result.removedRecords + result.removedFiles) it no longer needs." }
             if scan.notDownloaded > 0 { text += " \(scan.notDownloaded) files still in iCloud were left out." }
             self.status = text
         }
@@ -152,7 +169,7 @@ final class AndroidPush {
         return "Sending \(mb(p.sentBytes)) of \(mb(p.totalBytes)) MB"
     }
 
-    private func run(_ what: String, _ work: @escaping () async throws -> Void) async {
+    private func run(_ what: String, to target: PairedDevice? = nil, _ work: @escaping () async throws -> Void) async {
         guard !busy else { return }
         busy = true
         failure = nil
@@ -160,7 +177,7 @@ final class AndroidPush {
         do { try await work() } catch {
             status = ""
             failure = Self.message(error)
-            if case PushError.unauthorized = error, paired != nil, what == "Sending" { forget(); failure = "The phone forgot this iPhone. Pair again." }
+            if case PushError.unauthorized = error, let target { forget(target); failure = "\(target.name) forgot this iPhone. Pair again." }
         }
         busy = false
     }
@@ -169,11 +186,11 @@ final class AndroidPush {
         switch error {
         case PushFailure.libraryNotOpen: "The library could not be opened, so nothing is sent."
         case PushFailure.nothingToSend: "The library is empty, so nothing is sent."
-        case PushError.unauthorized: "The code was wrong, or it was used already. Ask the phone for a new one."
-        case PushError.wrongCertificate: "This is not the phone that was paired."
+        case PushError.unauthorized: "The code was wrong, or it was used already. Ask for a new one on the other screen."
+        case PushError.wrongCertificate: "This is not the device that was paired."
         case PushError.notReachable(let why): why
-        case PushError.refused(let status, let what): "The phone refused \(what) (\(status))."
-        case PushError.badAnswer: "The phone's answer was not understood."
+        case PushError.refused(let status, let what): "The receiver refused \(what) (\(status))."
+        case PushError.badAnswer: "The receiver's answer was not understood."
         default: error.localizedDescription
         }
     }
